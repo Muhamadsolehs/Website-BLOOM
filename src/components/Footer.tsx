@@ -75,13 +75,13 @@ export function Footer() {
       </div>
 
       {/* Single Flowers Growing Upward from the Bottom Edge */}
-      <div className="relative z-10 mt-10 sm:mt-14 mx-auto max-w-6xl px-4 flex items-end justify-center gap-1 sm:gap-5 h-48 sm:h-72 overflow-hidden">
+      <div className="relative z-10 mt-8 sm:mt-14 mx-auto max-w-6xl px-2 sm:px-4 flex items-end justify-center gap-1 sm:gap-4 md:gap-5 h-36 sm:h-56 md:h-72 overflow-hidden">
         {FLOWER_UNIVERSES.map((u, idx) => (
           <img
             key={`footer-stem-${u.slug}`}
             src={u.flower.path}
             alt={u.shortName}
-            className="footer-growing-stem h-44 sm:h-68 w-auto max-w-[16%] object-contain object-bottom drop-shadow-[0_-10px_24px_rgba(0,0,0,0.5)]"
+            className="footer-growing-stem h-32 sm:h-52 md:h-68 w-auto max-w-[16%] object-contain object-bottom drop-shadow-[0_-10px_24px_rgba(0,0,0,0.5)]"
             style={{
               transform: `rotate(${(idx - 2.5) * 2.5}deg)`,
               willChange: "transform, opacity",

@@ -113,12 +113,12 @@ export function PetalWaterfallSection() {
       {/* Centered Editorial Reveal */}
       <div
         ref={headlineRef}
-        className="relative z-10 text-center space-y-4 max-w-3xl bg-ivory/72 backdrop-blur-sm rounded-[2rem] border border-ink/10 px-8 py-12 sm:px-14 sm:py-16 shadow-[0_24px_70px_rgba(28,31,26,0.06)]"
+        className="relative z-10 text-center space-y-3 sm:space-y-4 max-w-3xl bg-ivory/78 backdrop-blur-sm rounded-[1.75rem] sm:rounded-[2rem] border border-ink/10 px-6 py-10 sm:px-14 sm:py-16 shadow-[0_24px_70px_rgba(28,31,26,0.06)]"
       >
-        <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-moss">
+        <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-moss">
           Interlude · Petal Waterfall
         </p>
-        <h2 className="font-serif text-5xl sm:text-7xl leading-[0.95] tracking-[-0.02em] text-ink">
+        <h2 className="font-serif text-4xl sm:text-6xl md:text-7xl leading-[0.95] tracking-[-0.02em] text-ink">
           Let life <span className="italic font-normal text-moss">bloom.</span>
         </h2>
         <p className="text-sm sm:text-base text-sage max-w-md mx-auto">

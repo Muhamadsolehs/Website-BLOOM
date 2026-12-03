@@ -126,9 +126,9 @@ export function AnatomySection() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-4 space-y-5 order-2 lg:order-1">
-            <div className="rounded-2xl border border-ivory/12 bg-white/[0.03] p-5 space-y-2">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="md:col-span-6 lg:col-span-4 space-y-4 sm:space-y-5 order-2 lg:order-1">
+            <div className="rounded-2xl border border-ivory/12 bg-white/[0.03] p-4 sm:p-5 space-y-2">
               <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-brass">
                 01 · Corolla Structure
               </span>
@@ -137,7 +137,7 @@ export function AnatomySection() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-ivory/12 bg-white/[0.03] p-5 space-y-2">
+            <div className="rounded-2xl border border-ivory/12 bg-white/[0.03] p-4 sm:p-5 space-y-2">
               <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-brass">
                 02 · Foliage & Collar
               </span>
@@ -146,7 +146,7 @@ export function AnatomySection() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-ivory/12 bg-white/[0.03] p-5 space-y-2">
+            <div className="rounded-2xl border border-ivory/12 bg-white/[0.03] p-4 sm:p-5 space-y-2">
               <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-brass">
                 03 · Stem Architecture
               </span>
@@ -156,8 +156,8 @@ export function AnatomySection() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 order-1 lg:order-2">
-            <div className="relative mx-auto h-[440px] sm:h-[540px] max-w-[460px] rounded-[2rem] border border-ivory/12 bg-[#1D201B] flex items-center justify-center overflow-hidden p-8">
+          <div className="md:col-span-6 lg:col-span-5 order-1 lg:order-2">
+            <div className="relative mx-auto h-[370px] sm:h-[460px] lg:h-[540px] max-w-[460px] rounded-[2rem] border border-ivory/12 bg-[#1D201B] flex items-center justify-center overflow-hidden p-6 sm:p-8">
               <div className="pointer-events-none absolute inset-y-8 left-1/2 w-px bg-gradient-to-b from-transparent via-ivory/15 to-transparent" />
               <div className="pointer-events-none absolute inset-x-8 top-1/2 h-px bg-gradient-to-r from-transparent via-ivory/15 to-transparent" />
 
@@ -195,7 +195,7 @@ export function AnatomySection() {
             </div>
           </div>
 
-          <div className="lg:col-span-3 order-3 space-y-6">
+          <div className="md:col-span-12 lg:col-span-3 order-3 space-y-6">
             <div className="space-y-2 border-b border-ivory/12 pb-5">
               <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/55">
                 Active Specimen

@@ -81,13 +81,13 @@ export function CollectionSection() {
       className="relative h-[100svh] w-full overflow-hidden bg-obsidian text-ivory"
     >
       {/* Pinned Editorial Header Overlay */}
-      <div className="pointer-events-none absolute top-16 sm:top-20 inset-x-0 z-30 px-6 md:px-10">
-        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-white/15 pb-3.5">
+      <div className="pointer-events-none absolute top-14 sm:top-18 inset-x-0 z-30 px-4 sm:px-6 md:px-10">
+        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row sm:items-end justify-between gap-1.5 sm:gap-2 border-b border-white/15 pb-2.5 sm:pb-3.5">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-ivory/65">
+            <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.24em] text-ivory/65">
               Pinned Collection · Horizontal Study
             </p>
-            <h2 className="font-serif text-2xl sm:text-4xl tracking-[-0.01em] text-ivory">
+            <h2 className="font-serif text-xl sm:text-3xl md:text-4xl tracking-[-0.01em] text-ivory">
               Six flowers.{" "}
               <span className="italic font-normal text-ivory/85">
                 Infinite feelings.
@@ -96,7 +96,7 @@ export function CollectionSection() {
           </div>
 
           <div className="flex items-center gap-4">
-            <span className="font-mono text-xs tracking-[0.22em] text-ivory/85">
+            <span className="font-mono text-[10px] sm:text-xs tracking-[0.2em] text-ivory/85">
               {currentUniverse.index} / 06 — {currentUniverse.universeTitle}
             </span>
             <div className="hidden sm:block w-24 h-[2px] bg-white/20 overflow-hidden rounded-full">
@@ -124,19 +124,19 @@ export function CollectionSection() {
               style={{
                 background: `radial-gradient(circle at 68% 48%, ${universe.themeBg} 0%, ${universe.themeBgDeep} 72%, #141713 100%)`,
               }}
-              className="h-collection-panel relative h-[100svh] w-screen shrink-0 flex items-center justify-center px-6 md:px-14 pt-28 pb-10 overflow-hidden"
+              className="h-collection-panel relative h-[100svh] w-screen shrink-0 flex items-center justify-center px-5 sm:px-8 md:px-12 pt-28 sm:pt-32 md:pt-24 pb-6 sm:pb-10 overflow-hidden"
             >
               {/* Huge Index Watermark */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-10 right-4 sm:right-12 font-serif text-[38vw] sm:text-[26vw] leading-none text-white/[0.06] select-none"
+                className="pointer-events-none absolute -bottom-6 md:-bottom-10 right-4 sm:right-12 font-serif text-[34vw] md:text-[24vw] leading-none text-white/[0.06] select-none"
               >
                 {universe.index}
               </span>
 
-              <div className="relative z-10 mx-auto max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+              <div className="relative z-10 mx-auto max-w-7xl w-full grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 md:gap-8 lg:gap-10 items-center">
                 {/* Bouquet Visual Stage */}
-                <div className="lg:col-span-6 relative flex items-center justify-center h-[38svh] sm:h-[46svh] lg:h-[64svh]">
+                <div className="md:col-span-6 relative flex items-center justify-center h-[30svh] sm:h-[36svh] md:h-[52svh] lg:h-[64svh]">
                   <div
                     className="pointer-events-none absolute inset-10 rounded-full blur-3xl opacity-70"
                     style={{ backgroundColor: universe.themeGlow }}
@@ -147,7 +147,7 @@ export function CollectionSection() {
                       key={petalPath}
                       src={petalPath}
                       alt=""
-                      className="pointer-events-none absolute w-12 sm:w-16 h-auto object-contain opacity-80 drop-shadow-[0_12px_18px_rgba(0,0,0,0.3)]"
+                      className="pointer-events-none absolute w-10 sm:w-14 lg:w-16 h-auto object-contain opacity-80 drop-shadow-[0_12px_18px_rgba(0,0,0,0.3)]"
                       style={{
                         top: pIdx === 0 ? "8%" : pIdx === 1 ? "22%" : undefined,
                         bottom: pIdx === 2 ? "10%" : undefined,
@@ -161,50 +161,50 @@ export function CollectionSection() {
                   <img
                     src={universe.bouquet.path}
                     alt={universe.universeTitle}
-                    className="h-panel-bouquet relative z-10 max-h-full max-w-[85%] object-contain drop-shadow-[0_28px_48px_rgba(0,0,0,0.4)]"
+                    className="h-panel-bouquet relative z-10 max-h-full max-w-[84%] object-contain drop-shadow-[0_28px_48px_rgba(0,0,0,0.4)]"
                     style={{ willChange: "transform" }}
                   />
                 </div>
 
                 {/* Editorial Story Copy */}
-                <div className="lg:col-span-6 space-y-4 sm:space-y-6 text-center lg:text-left">
-                  <div className="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/[0.06] px-3.5 py-1">
+                <div className="md:col-span-6 space-y-2.5 sm:space-y-4 lg:space-y-6 text-center md:text-left">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-3 py-1">
                     <span
                       className="h-2 w-2 rounded-full"
                       style={{ backgroundColor: universe.themeAccent }}
                     />
-                    <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/85">
+                    <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.22em] text-ivory/85">
                       Chapter {universe.index} · {universe.family}
                     </span>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <h3 className="font-serif text-4xl sm:text-6xl leading-[0.98] text-ivory">
+                  <div className="space-y-1">
+                    <h3 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl leading-[0.98] text-ivory">
                       {universe.universeTitle}
                     </h3>
-                    <p className="font-serif italic text-lg sm:text-2xl text-ivory/75">
+                    <p className="font-serif italic text-base sm:text-xl lg:text-2xl text-ivory/75">
                       {universe.latinName}
                     </p>
                   </div>
 
-                  <p className="max-w-xl mx-auto lg:mx-0 text-sm sm:text-lg leading-relaxed text-ivory/85">
+                  <p className="max-w-xl mx-auto md:mx-0 text-xs sm:text-base lg:text-lg leading-relaxed text-ivory/85 line-clamp-3 sm:line-clamp-none">
                     {universe.poeticLine}
                   </p>
 
-                  <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 pt-2 font-mono text-[11px] uppercase tracking-[0.18em] text-ivory/70">
+                  <div className="hidden sm:flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-1 pt-1 font-mono text-[10px] lg:text-[11px] uppercase tracking-[0.16em] text-ivory/70">
                     <span>{universe.origin}</span>
                     <span>·</span>
                     <span>{universe.fragranceNotes}</span>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 sm:gap-3 pt-1 sm:pt-2">
                     <button
                       type="button"
                       onClick={() => {
                         setActiveSlug(universe.slug);
                         scrollToId("anatomy");
                       }}
-                      className="rounded-full bg-ivory text-obsidian px-6 py-3 font-mono text-[11px] uppercase tracking-[0.2em] hover:bg-parchment transition-colors cursor-pointer"
+                      className="rounded-full bg-ivory text-obsidian px-5 py-2.5 sm:px-6 sm:py-3 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] hover:bg-parchment transition-colors cursor-pointer"
                     >
                       Dissect Stem ↓
                     </button>
@@ -214,7 +214,7 @@ export function CollectionSection() {
                         setActiveSlug(universe.slug);
                         scrollToId("hero");
                       }}
-                      className="rounded-full border border-white/25 px-6 py-3 font-mono text-[11px] uppercase tracking-[0.2em] text-ivory hover:bg-white/10 transition-colors cursor-pointer"
+                      className="rounded-full border border-white/25 px-5 py-2.5 sm:px-6 sm:py-3 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-ivory hover:bg-white/10 transition-colors cursor-pointer"
                     >
                       Open in Hero ↑
                     </button>

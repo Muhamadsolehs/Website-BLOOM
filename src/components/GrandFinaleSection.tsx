@@ -87,8 +87,8 @@ export function GrandFinaleSection() {
           </p>
         </div>
 
-        {/* All 6 Bouquets Ensemble (2x3 on mobile 9:16, 3x2 / panoramic on desktop) */}
-        <div className="finale-grid grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-7">
+        {/* All 6 Bouquets Ensemble (2x3 on mobile 9:16, 3x2 on tablet & desktop) */}
+        <div className="finale-grid grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5 lg:gap-7">
           {FLOWER_UNIVERSES.map((universe) => (
             <button
               key={universe.slug}
@@ -100,14 +100,14 @@ export function GrandFinaleSection() {
               style={{
                 background: `radial-gradient(circle at 50% 45%, ${universe.themeBg}99 0%, #171916 88%)`,
               }}
-              className="finale-bouquet-card group relative rounded-3xl border border-white/12 p-4 sm:p-7 flex flex-col items-center justify-between gap-4 text-center hover:border-white/35 transition-colors duration-300 cursor-pointer"
+              className="finale-bouquet-card group relative rounded-2xl sm:rounded-3xl border border-white/12 p-3.5 sm:p-5 lg:p-7 flex flex-col items-center justify-between gap-3 sm:gap-4 text-center hover:border-white/35 transition-colors duration-300 cursor-pointer"
             >
-              <div className="w-full flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-ivory/65">
+              <div className="w-full flex items-center justify-between font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.18em] text-ivory/65">
                 <span>{universe.index}</span>
                 <span className="hidden sm:inline">{universe.shortName}</span>
               </div>
 
-              <div className="h-40 sm:h-60 w-full flex items-center justify-center">
+              <div className="h-32 sm:h-48 lg:h-60 w-full flex items-center justify-center">
                 <img
                   src={universe.bouquet.path}
                   alt={universe.universeTitle}
@@ -116,10 +116,10 @@ export function GrandFinaleSection() {
               </div>
 
               <div>
-                <div className="font-serif text-lg sm:text-2xl text-ivory">
+                <div className="font-serif text-base sm:text-xl lg:text-2xl text-ivory leading-tight">
                   {universe.universeTitle}
                 </div>
-                <div className="font-serif italic text-xs sm:text-sm text-ivory/65">
+                <div className="font-serif italic text-[11px] sm:text-sm text-ivory/65 line-clamp-1">
                   {universe.latinName}
                 </div>
               </div>

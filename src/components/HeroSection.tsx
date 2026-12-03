@@ -381,7 +381,7 @@ export function HeroSection() {
       id="hero"
       ref={heroRef}
       style={{ backgroundColor: activeUniverse.themeBg }}
-      className="relative h-[100svh] min-h-[680px] w-full overflow-hidden text-ivory flex flex-col justify-between select-none"
+      className="relative h-[100svh] min-h-[580px] sm:min-h-[660px] w-full overflow-hidden text-ivory flex flex-col justify-between select-none"
     >
       {/* Opening 2.3s Editorial Intro Curtain */}
       {introVisible && (
@@ -429,14 +429,14 @@ export function HeroSection() {
       {/* Main Interactive Universe Stage */}
       <div
         ref={stageRef}
-        className="relative flex-1 w-full flex items-center justify-center pt-16 pb-20 px-4 sm:px-8 cursor-grab active:cursor-grabbing"
+        className="relative flex-1 w-full flex items-center justify-center pt-14 pb-6 sm:pt-16 sm:pb-8 px-4 sm:px-8 cursor-grab active:cursor-grabbing"
       >
         {/* Top Micro Metadata */}
-        <div className="pointer-events-none absolute top-20 sm:top-24 inset-x-6 sm:inset-x-10 flex items-center justify-between text-ivory/75">
-          <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em]">
+        <div className="pointer-events-none absolute top-16 sm:top-22 inset-x-4 sm:inset-x-10 flex items-center justify-between gap-4 text-ivory/75">
+          <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] truncate max-w-[78vw] sm:max-w-none">
             {activeUniverse.latinName}
           </span>
-          <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.24em]">
+          <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.24em] shrink-0">
             {activeUniverse.origin}
           </span>
         </div>
@@ -445,12 +445,12 @@ export function HeroSection() {
         <div
           ref={backdropTitleRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-4"
+          className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-3 sm:px-4"
         >
-          <span className="font-serif italic text-[17vw] sm:text-[13vw] lg:text-[11.5vw] leading-[0.84] tracking-[-0.03em] text-white/[0.16]">
+          <span className="font-serif italic text-[18vw] sm:text-[14vw] lg:text-[11.5vw] leading-[0.84] tracking-[-0.03em] text-white/[0.16]">
             {titleWords[0]}
           </span>
-          <span className="font-serif text-[18vw] sm:text-[14vw] lg:text-[12.5vw] leading-[0.84] tracking-[-0.03em] text-white/[0.22]">
+          <span className="font-serif text-[19vw] sm:text-[15vw] lg:text-[12.5vw] leading-[0.84] tracking-[-0.03em] text-white/[0.22]">
             {titleWords.slice(1).join(" ")}
           </span>
         </div>
@@ -485,7 +485,7 @@ export function HeroSection() {
             src={activeUniverse.bouquet.path}
             alt={activeUniverse.universeTitle}
             draggable={false}
-            className="h-[66svh] sm:h-[72svh] lg:h-[76svh] w-auto max-w-[90vw] object-contain drop-shadow-[0_32px_56px_rgba(0,0,0,0.36)]"
+            className="h-[58svh] sm:h-[68svh] lg:h-[76svh] w-auto max-w-[82vw] sm:max-w-[76vw] lg:max-w-[68vw] object-contain drop-shadow-[0_32px_56px_rgba(0,0,0,0.36)]"
             style={{ willChange: "transform, opacity" }}
           />
         </div>
@@ -496,9 +496,9 @@ export function HeroSection() {
           onClick={() => triggerUniverseTransition("prev")}
           disabled={isLocked}
           aria-label="Previous floral universe"
-          className="absolute left-3 sm:left-8 top-1/2 -translate-y-1/2 z-30 h-11 w-11 sm:h-12 sm:w-12 rounded-full border border-white/25 bg-black/15 backdrop-blur-sm flex items-center justify-center text-ivory hover:bg-white/20 disabled:opacity-40 transition-all cursor-pointer"
+          className="absolute left-2.5 sm:left-6 lg:left-8 top-1/2 -translate-y-1/2 z-30 h-9 w-9 sm:h-11 sm:w-11 lg:h-12 lg:w-12 rounded-full border border-white/25 bg-black/20 backdrop-blur-sm flex items-center justify-center text-ivory hover:bg-white/20 disabled:opacity-40 transition-colors cursor-pointer"
         >
-          <span className="font-mono text-sm">←</span>
+          <span className="font-mono text-xs sm:text-sm">←</span>
         </button>
 
         <button
@@ -506,9 +506,9 @@ export function HeroSection() {
           onClick={() => triggerUniverseTransition("next")}
           disabled={isLocked}
           aria-label="Next floral universe"
-          className="absolute right-3 sm:right-8 top-1/2 -translate-y-1/2 z-30 h-11 w-11 sm:h-12 sm:w-12 rounded-full border border-white/25 bg-black/15 backdrop-blur-sm flex items-center justify-center text-ivory hover:bg-white/20 disabled:opacity-40 transition-all cursor-pointer"
+          className="absolute right-2.5 sm:right-6 lg:right-8 top-1/2 -translate-y-1/2 z-30 h-9 w-9 sm:h-11 sm:w-11 lg:h-12 lg:w-12 rounded-full border border-white/25 bg-black/20 backdrop-blur-sm flex items-center justify-center text-ivory hover:bg-white/20 disabled:opacity-40 transition-colors cursor-pointer"
         >
-          <span className="font-mono text-sm">→</span>
+          <span className="font-mono text-xs sm:text-sm">→</span>
         </button>
       </div>
 

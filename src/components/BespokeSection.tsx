@@ -404,7 +404,7 @@ export function BespokeSection() {
           <div className="lg:col-span-7">
             <div
               ref={stageRef}
-              className="relative h-[500px] sm:h-[580px] rounded-[2rem] border border-ink/12 bg-[#222520] overflow-hidden flex items-center justify-center p-6 shadow-[0_28px_70px_rgba(23,25,22,0.16)]"
+              className="relative h-[430px] sm:h-[520px] lg:h-[580px] rounded-[2rem] border border-ink/12 bg-[#222520] overflow-hidden flex items-center justify-center p-4 sm:p-6 shadow-[0_28px_70px_rgba(23,25,22,0.16)]"
             >
               <span className="pointer-events-none absolute top-5 left-6 font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/55">
                 Atelier Table · {wrapTheme.label}
@@ -466,7 +466,7 @@ export function BespokeSection() {
               {/* Composed Stems Cluster */}
               <div
                 ref={bouquetClusterRef}
-                className="relative z-10 flex items-center justify-center h-[350px] sm:h-[410px] w-full"
+                className="relative z-10 flex items-center justify-center h-[300px] sm:h-[370px] lg:h-[410px] w-full"
                 style={{ willChange: "transform" }}
               >
                 {stems.map((stem, idx) => {
@@ -476,7 +476,7 @@ export function BespokeSection() {
                       key={stem.uid}
                       src={info.flower.path}
                       alt={info.shortName}
-                      className="absolute h-[290px] sm:h-[340px] w-auto object-contain drop-shadow-[0_18px_26px_rgba(0,0,0,0.38)] transition-all duration-300"
+                      className="absolute h-[230px] sm:h-[300px] lg:h-[340px] w-auto object-contain drop-shadow-[0_18px_26px_rgba(0,0,0,0.38)] transition-transform duration-300"
                       style={{
                         zIndex: 10 + idx,
                         transform: `translate(${stem.offsetX}px, ${stem.offsetY}px) rotate(${stem.angle}deg) scale(${stem.scale})`,
@@ -489,11 +489,11 @@ export function BespokeSection() {
               {/* Front Wrapping Paper Folds + Ribbon + Gift Tag */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center pb-8"
+                className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center pb-6 sm:pb-8"
               >
-                <div className="relative w-72 sm:w-84 h-56 sm:h-64 flex items-end justify-center">
+                <div className="relative w-64 sm:w-76 lg:w-84 h-48 sm:h-58 lg:h-64 flex items-end justify-center">
                   <div
-                    className="wrap-sheet-left absolute bottom-0 left-3 w-44 sm:w-48 h-52 sm:h-58 shadow-xl origin-bottom-right"
+                    className="wrap-sheet-left absolute bottom-0 left-3 w-36 sm:w-44 lg:w-48 h-44 sm:h-52 lg:h-58 shadow-xl origin-bottom-right"
                     style={{
                       backgroundColor: wrapTheme.paperOuter,
                       clipPath: "polygon(0% 10%, 92% 30%, 68% 100%, 28% 100%)",
@@ -501,7 +501,7 @@ export function BespokeSection() {
                     }}
                   />
                   <div
-                    className="wrap-sheet-right absolute bottom-0 right-3 w-44 sm:w-48 h-52 sm:h-58 shadow-xl origin-bottom-left"
+                    className="wrap-sheet-right absolute bottom-0 right-3 w-36 sm:w-44 lg:w-48 h-44 sm:h-52 lg:h-58 shadow-xl origin-bottom-left"
                     style={{
                       backgroundColor: wrapTheme.paperOuter,
                       clipPath: "polygon(8% 30%, 100% 10%, 72% 100%, 32% 100%)",
@@ -509,7 +509,7 @@ export function BespokeSection() {
                     }}
                   />
                   <div
-                    className="wrap-sheet-front absolute bottom-0 w-44 sm:w-48 h-40 sm:h-44 shadow-2xl origin-bottom"
+                    className="wrap-sheet-front absolute bottom-0 w-36 sm:w-44 lg:w-48 h-36 sm:h-40 lg:h-44 shadow-2xl origin-bottom"
                     style={{
                       backgroundColor: wrapTheme.paperFront,
                       clipPath: "polygon(6% 12%, 94% 12%, 72% 100%, 28% 100%)",
@@ -523,7 +523,7 @@ export function BespokeSection() {
               <div
                 ref={ribbonRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-16 sm:bottom-20 z-30 flex flex-col items-center opacity-0"
+                className="pointer-events-none absolute bottom-14 sm:bottom-18 lg:bottom-20 z-30 flex flex-col items-center opacity-0"
               >
                 <div
                   className="ribbon-band h-4 w-32 sm:w-36 rounded-full shadow-md"
@@ -554,16 +554,16 @@ export function BespokeSection() {
               {/* Letterpress Gift Tag */}
               <div
                 ref={giftTagRef}
-                className="pointer-events-none absolute bottom-6 right-8 sm:right-16 z-30 opacity-0"
+                className="pointer-events-none absolute bottom-4 right-4 sm:bottom-6 sm:right-12 lg:right-16 z-30 opacity-0"
               >
                 <div
-                  className="rounded-lg px-4 py-2.5 shadow-xl border border-black/10"
+                  className="rounded-lg px-3.5 py-2 sm:px-4 sm:py-2.5 shadow-xl border border-black/10"
                   style={{ backgroundColor: wrapTheme.tagBg, color: wrapTheme.tagInk }}
                 >
                   <div className="font-mono text-[8px] uppercase tracking-[0.24em] opacity-60">
                     bloom. atelier
                   </div>
-                  <div className="font-serif italic text-lg sm:text-xl leading-tight">
+                  <div className="font-serif italic text-base sm:text-xl leading-tight">
                     Wrapped with love.
                   </div>
                 </div>
@@ -572,7 +572,7 @@ export function BespokeSection() {
           </div>
 
           {/* Right Controls: Single Stem Picker + Wrap Theme + Action */}
-          <div className="lg:col-span-5 rounded-[2rem] border border-ink/12 bg-linen/55 p-6 sm:p-8 flex flex-col justify-between gap-8">
+          <div className="lg:col-span-5 rounded-[2rem] border border-ink/12 bg-linen/55 p-5 sm:p-8 flex flex-col justify-between gap-6 sm:gap-8">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-moss">
@@ -583,34 +583,34 @@ export function BespokeSection() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 gap-2.5 sm:gap-3">
                 {FLOWER_UNIVERSES.map((item) => (
                   <button
                     key={item.slug}
                     type="button"
                     disabled={isAnimatingWrap}
                     onClick={(e) => handleStemClick(item.slug, e.currentTarget)}
-                    className="group rounded-2xl border border-ink/12 bg-ivory p-3 flex flex-col items-center gap-2 hover:border-ink/40 hover:shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+                    className="group rounded-2xl border border-ink/12 bg-ivory p-2.5 sm:p-3 flex flex-col items-center gap-1.5 sm:gap-2 hover:border-ink/40 hover:shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
                   >
-                    <div className="h-20 w-full flex items-center justify-center">
+                    <div className="h-16 sm:h-20 w-full flex items-center justify-center">
                       <img
                         src={item.flower.path}
                         alt={item.shortName}
                         className="max-h-full w-auto object-contain transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105"
                       />
                     </div>
-                    <span className="font-serif text-sm text-ink">{item.shortName}</span>
+                    <span className="font-serif text-xs sm:text-sm text-ink">{item.shortName}</span>
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="space-y-4 border-t border-ink/12 pt-6">
+            <div className="space-y-4 border-t border-ink/12 pt-5 sm:pt-6">
               <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-moss block">
                 02 · Paper & Ribbon Palette
               </span>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                 {WRAP_THEMES.map((theme) => {
                   const selected = theme.id === wrapThemeId;
                   return (

@@ -41,16 +41,16 @@ export function Navbar() {
           : "py-5 bg-transparent text-ivory"
       }`}
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 flex items-center justify-between gap-4">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => scrollToId("hero")}
-          className="font-serif text-3xl sm:text-[2rem] tracking-[-0.02em] font-medium lowercase leading-none hover:opacity-80 transition-opacity cursor-pointer"
+          className="font-serif text-2xl sm:text-[2rem] tracking-[-0.02em] font-medium lowercase leading-none hover:opacity-80 transition-opacity cursor-pointer"
         >
           bloom.
         </button>
 
-        <nav className="hidden md:flex items-center gap-7" aria-label="Editorial chapters">
+        <nav className="hidden md:flex items-center md:gap-5 lg:gap-7" aria-label="Editorial chapters">
           {DECORATIVE_NAV.map((item) => (
             <button
               key={item.id}
