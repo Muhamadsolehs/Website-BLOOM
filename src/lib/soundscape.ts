@@ -1,30 +1,58 @@
 import type { FlowerSlug } from "@/data/assets-manifest";
 
 /**
- * Procedural Web Audio API botanical soundscape engine.
- * Generates a warm conservatory ambient bed (lush pad + gentle breeze + soft harp droplets)
- * plus delicate tactile SFX for Petal Storm transitions, curved stem flights, and gift wrapping.
+ * Procedural Web Audio API soundscape tailored for a calm, sunlit, cheerful floral garden:
+ * - Warm major 6/9 sunlit pad bed
+ * - Gentle kalimba / music-box melodic arpeggio swaying slowly (~64 BPM feel)
+ * - Feather-light morning breeze & delicate garden shimmer sparkles
+ * - Uplifting botanical SFX for Petal Storm, curved stem flight, and gift wrapping
  */
 
-// Frequencies in Hz for lush major-9th voicings tailored to each of the 6 floral universes
-const UNIVERSE_CHORDS: Record<FlowerSlug, number[]> = {
-  roses: [146.83, 220.0, 277.18, 329.63, 369.99], // Dmaj9 (warm twilight crimson)
-  peonies: [174.61, 261.63, 329.63, 392.0, 440.0], // Fmaj9 (soft rosewood)
-  sunflowers: [196.0, 293.66, 369.99, 440.0, 493.88], // Gmaj9 (golden warmth)
-  lavender: [130.81, 196.0, 246.94, 293.66, 329.63], // Cmaj9 (airy violet calm)
-  lilies: [155.56, 233.08, 293.66, 349.23, 392.0], // Ebmaj9 (porcelain stillness)
-  tulips: [164.81, 246.94, 311.13, 369.99, 415.3], // Emaj9 (warm coral glow)
+interface UniverseScale {
+  pad: number[]; // Warm sunlit mid-register chord (Hz)
+  melody: number[]; // Cheerful major pentatonic / 6-9 garden notes (Hz)
+}
+
+const UNIVERSE_SCALES: Record<FlowerSlug, UniverseScale> = {
+  roses: {
+    pad: [293.66, 369.99, 440.0, 493.88], // Dmaj6 (D4, F#4, A4, B4)
+    melody: [293.66, 369.99, 440.0, 493.88, 587.33, 659.25], // D major pent + 9
+  },
+  peonies: {
+    pad: [349.23, 440.0, 523.25, 587.33], // Fmaj6 (F4, A4, C5, D5)
+    melody: [349.23, 440.0, 523.25, 587.33, 698.46, 783.99], // F major pent + 9
+  },
+  sunflowers: {
+    pad: [196.0, 293.66, 392.0, 493.88], // G major sunlit open voicing
+    melody: [392.0, 440.0, 493.88, 587.33, 659.25, 783.99], // G major pentatonic
+  },
+  lavender: {
+    pad: [261.63, 329.63, 392.0, 493.88], // Cmaj7 (airy, calm & bright)
+    melody: [261.63, 329.63, 392.0, 440.0, 523.25, 587.33], // C major pent + 9
+  },
+  lilies: {
+    pad: [311.13, 392.0, 466.16, 523.25], // Ebmaj6 (pure porcelain shimmer)
+    melody: [311.13, 392.0, 466.16, 523.25, 622.25, 698.46], // Eb major pent + 9
+  },
+  tulips: {
+    pad: [329.63, 415.3, 493.88, 554.37], // Emaj6 (warm spring coral)
+    melody: [329.63, 369.99, 415.3, 493.88, 554.37, 659.25], // E major pentatonic
+  },
 };
+
+// Gentle swaying arpeggio index pattern (creates a calm, hopeful 8-step floral motif)
+const MELODY_PATTERN = [0, 2, 4, 3, 5, 4, 2, 1];
 
 class BotanicalSoundscape {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
-  private reverbNode: ConvolverNode | null = null;
-  private padGain: GainNode | null = null;
+  private mixBus: GainNode | null = null;
   private padOscs: OscillatorNode[] = [];
   private breezeSource: AudioBufferSourceNode | null = null;
   private breezeLfo: OscillatorNode | null = null;
-  private dropletTimer: number | null = null;
+  private melodyTimer: number | null = null;
+  private sparkleTimer: number | null = null;
+  private melodyStep = 0;
   private currentSlug: FlowerSlug = "roses";
   private isPlaying = false;
 
@@ -42,25 +70,26 @@ class BotanicalSoundscape {
     masterGain.gain.value = 0;
 
     const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.value = -18;
-    compressor.knee.value = 24;
-    compressor.ratio.value = 3;
-    compressor.attack.value = 0.02;
+    compressor.threshold.value = -16;
+    compressor.knee.value = 22;
+    compressor.ratio.value = 2.5;
+    compressor.attack.value = 0.015;
     compressor.release.value = 0.25;
 
-    const warmthFilter = ctx.createBiquadFilter();
-    warmthFilter.type = "lowpass";
-    warmthFilter.frequency.value = 2100;
-    warmthFilter.Q.value = 0.5;
+    // Bright yet silky lowpass so upper chimes stay airy without harshness
+    const silkFilter = ctx.createBiquadFilter();
+    silkFilter.type = "lowpass";
+    silkFilter.frequency.value = 3400;
+    silkFilter.Q.value = 0.4;
 
     const reverb = ctx.createConvolver();
-    reverb.buffer = this.createImpulseResponse(ctx, 3.0, 2.4);
+    reverb.buffer = this.createImpulseResponse(ctx, 2.5, 2.8);
 
     const reverbReturn = ctx.createGain();
-    reverbReturn.gain.value = 0.52;
+    reverbReturn.gain.value = 0.42;
 
-    warmthFilter.connect(compressor);
-    warmthFilter.connect(reverb);
+    silkFilter.connect(compressor);
+    silkFilter.connect(reverb);
     reverb.connect(reverbReturn);
     reverbReturn.connect(compressor);
 
@@ -69,12 +98,10 @@ class BotanicalSoundscape {
 
     this.ctx = ctx;
     this.masterGain = masterGain;
-    this.reverbNode = reverb;
 
-    // Expose input node via warmthFilter stored on pad chain
-    this.padGain = ctx.createGain();
-    this.padGain.gain.value = 0.16;
-    this.padGain.connect(warmthFilter);
+    this.mixBus = ctx.createGain();
+    this.mixBus.gain.value = 0.22;
+    this.mixBus.connect(silkFilter);
 
     return ctx;
   }
@@ -90,7 +117,7 @@ class BotanicalSoundscape {
       const data = impulse.getChannelData(ch);
       for (let i = 0; i < length; i++) {
         const env = Math.pow(1 - i / length, decay);
-        data[i] = (Math.random() * 2 - 1) * env * 0.45;
+        data[i] = (Math.random() * 2 - 1) * env * 0.42;
       }
     }
     return impulse;
@@ -115,41 +142,84 @@ class BotanicalSoundscape {
       b3 = 0.8665 * b3 + white * 0.3104856;
       b4 = 0.55 * b4 + white * 0.5329522;
       b5 = -0.7616 * b5 - white * 0.016898;
-      output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.06;
+      output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
       b6 = white * 0.115926;
     }
     return buffer;
   }
 
-  private startAmbientLayers(ctx: AudioContext) {
-    if (!this.padGain || !this.masterGain) return;
+  /**
+   * Plays a warm marimba/kalimba-like plucked tone (pure fundamental + soft 2nd harmonic).
+   */
+  private playKalimbaNote(freq: number, volume: number, panValue: number, delaySec = 0) {
+    if (!this.ctx || !this.mixBus) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime + delaySec;
 
-    // 1. Warm harmonic pad tuned to active universe
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const g1 = ctx.createGain();
+    const g2 = ctx.createGain();
+    const pan = ctx.createStereoPanner();
+
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(freq, t);
+
+    osc2.type = "triangle";
+    osc2.frequency.setValueAtTime(freq * 2, t);
+
+    g1.gain.setValueAtTime(0.0001, t);
+    g1.gain.linearRampToValueAtTime(volume, t + 0.025);
+    g1.gain.exponentialRampToValueAtTime(0.0001, t + 1.85);
+
+    // Gentle wooden overtone that decays quickly
+    g2.gain.setValueAtTime(0.0001, t);
+    g2.gain.linearRampToValueAtTime(volume * 0.18, t + 0.012);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+
+    pan.pan.setValueAtTime(panValue, t);
+
+    osc1.connect(g1);
+    osc2.connect(g2);
+    g1.connect(pan);
+    g2.connect(pan);
+    pan.connect(this.mixBus);
+
+    osc1.start(t);
+    osc2.start(t);
+    osc1.stop(t + 1.95);
+    osc2.stop(t + 0.4);
+  }
+
+  private startAmbientLayers(ctx: AudioContext) {
+    if (!this.mixBus) return;
     this.stopAmbientLayers();
-    const chord = UNIVERSE_CHORDS[this.currentSlug];
+
+    const scale = UNIVERSE_SCALES[this.currentSlug];
     const now = ctx.currentTime;
 
-    chord.slice(0, 4).forEach((freq, idx) => {
+    // 1. Warm sunlit major 6/9 harmonic cushion (very soft so melody shines)
+    scale.pad.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const voiceGain = ctx.createGain();
       const panner = ctx.createStereoPanner();
 
-      osc.type = idx === 0 ? "triangle" : "sine";
+      osc.type = "sine";
       osc.frequency.setValueAtTime(freq, now);
-      osc.detune.setValueAtTime((idx - 1.5) * 4.5, now);
+      osc.detune.setValueAtTime((idx - 1.5) * 3.5, now);
 
-      voiceGain.gain.value = idx === 0 ? 0.24 : 0.14;
-      panner.pan.value = (idx - 1.5) * 0.28;
+      voiceGain.gain.value = idx === 0 ? 0.13 : 0.09;
+      panner.pan.value = (idx - 1.5) * 0.25;
 
       osc.connect(voiceGain);
       voiceGain.connect(panner);
-      panner.connect(this.padGain!);
+      panner.connect(this.mixBus!);
       osc.start(now);
 
       this.padOscs.push(osc);
     });
 
-    // 2. Soft greenhouse breeze (filtered pink noise swept slowly by an LFO)
+    // 2. Feather-light morning garden breeze (higher, airy, subtle)
     const noiseBuffer = this.createPinkNoiseBuffer(ctx, 6);
     const breeze = ctx.createBufferSource();
     breeze.buffer = noiseBuffer;
@@ -157,44 +227,73 @@ class BotanicalSoundscape {
 
     const breezeFilter = ctx.createBiquadFilter();
     breezeFilter.type = "bandpass";
-    breezeFilter.frequency.value = 380;
-    breezeFilter.Q.value = 0.8;
+    breezeFilter.frequency.value = 920;
+    breezeFilter.Q.value = 0.7;
 
     const breezeGain = ctx.createGain();
-    breezeGain.gain.value = 0.14;
+    breezeGain.gain.value = 0.065;
 
     const lfo = ctx.createOscillator();
     const lfoDepth = ctx.createGain();
     lfo.type = "sine";
-    lfo.frequency.value = 0.08; // 12.5s breathing wave
-    lfoDepth.gain.value = 160;
+    lfo.frequency.value = 0.11;
+    lfoDepth.gain.value = 280;
     lfo.connect(lfoDepth);
     lfoDepth.connect(breezeFilter.frequency);
 
     breeze.connect(breezeFilter);
     breezeFilter.connect(breezeGain);
-    breezeGain.connect(this.padGain);
+    breezeGain.connect(this.mixBus);
 
     breeze.start(now);
     lfo.start(now);
-
     this.breezeSource = breeze;
     this.breezeLfo = lfo;
 
-    // 3. Delicate sporadic botanical harp/chime droplets
-    const scheduleDroplet = () => {
-      if (!this.isPlaying || !this.ctx || !this.padGain) return;
-      this.playSoftDroplet();
-      const nextMs = 3400 + Math.random() * 3800;
-      this.dropletTimer = window.setTimeout(scheduleDroplet, nextMs);
+    // 3. Calm, cheerful swaying kalimba / music-box garden melody
+    const tickMelody = () => {
+      if (!this.isPlaying || !this.ctx) return;
+      const activeScale = UNIVERSE_SCALES[this.currentSlug];
+      const noteIdx = MELODY_PATTERN[this.melodyStep % MELODY_PATTERN.length];
+      const freq = activeScale.melody[noteIdx % activeScale.melody.length];
+      const pan = Math.sin(this.melodyStep * 0.75) * 0.38;
+
+      this.playKalimbaNote(freq, 0.14, pan);
+      this.melodyStep += 1;
+
+      // Gentle lilting rhythm (slight breath at phrase ends)
+      const isPhraseEnd = this.melodyStep % 4 === 0;
+      const nextStepMs = isPhraseEnd ? 1150 : 720;
+      this.melodyTimer = window.setTimeout(tickMelody, nextStepMs);
     };
-    this.dropletTimer = window.setTimeout(scheduleDroplet, 1200);
+    this.melodyTimer = window.setTimeout(tickMelody, 450);
+
+    // 4. Occasional sunlit two-note spring sparkle (like fluttering petals/birdsong)
+    const scheduleSparkle = () => {
+      if (!this.isPlaying || !this.ctx) return;
+      const activeScale = UNIVERSE_SCALES[this.currentSlug];
+      const baseIdx = Math.floor(Math.random() * (activeScale.melody.length - 1));
+      const f1 = activeScale.melody[baseIdx] * 2;
+      const f2 = activeScale.melody[baseIdx + 1] * 2;
+      const pan = (Math.random() - 0.5) * 0.9;
+
+      this.playKalimbaNote(f1, 0.055, pan, 0);
+      this.playKalimbaNote(f2, 0.065, pan * 0.7, 0.16);
+
+      const nextMs = 4200 + Math.random() * 3600;
+      this.sparkleTimer = window.setTimeout(scheduleSparkle, nextMs);
+    };
+    this.sparkleTimer = window.setTimeout(scheduleSparkle, 2400);
   }
 
   private stopAmbientLayers() {
-    if (this.dropletTimer !== null) {
-      window.clearTimeout(this.dropletTimer);
-      this.dropletTimer = null;
+    if (this.melodyTimer !== null) {
+      window.clearTimeout(this.melodyTimer);
+      this.melodyTimer = null;
+    }
+    if (this.sparkleTimer !== null) {
+      window.clearTimeout(this.sparkleTimer);
+      this.sparkleTimer = null;
     }
     this.padOscs.forEach((osc) => {
       try {
@@ -227,34 +326,6 @@ class BotanicalSoundscape {
     }
   }
 
-  private playSoftDroplet() {
-    if (!this.ctx || !this.padGain || !this.isPlaying) return;
-    const ctx = this.ctx;
-    const now = ctx.currentTime;
-    const chord = UNIVERSE_CHORDS[this.currentSlug];
-    const baseFreq = chord[Math.floor(Math.random() * chord.length)] * (Math.random() > 0.45 ? 2 : 4);
-
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    const pan = ctx.createStereoPanner();
-
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(baseFreq, now);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.09, now + 0.06);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
-
-    pan.pan.value = (Math.random() - 0.5) * 1.1;
-
-    osc.connect(gain);
-    gain.connect(pan);
-    pan.connect(this.padGain);
-
-    osc.start(now);
-    osc.stop(now + 2.7);
-  }
-
   public async start(slug: FlowerSlug): Promise<boolean> {
     this.currentSlug = slug;
     const ctx = this.ensureContext();
@@ -270,13 +341,14 @@ class BotanicalSoundscape {
 
     if (!this.isPlaying) {
       this.isPlaying = true;
+      this.melodyStep = 0;
       this.startAmbientLayers(ctx);
     }
 
     const now = ctx.currentTime;
     this.masterGain.gain.cancelScheduledValues(now);
     this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
-    this.masterGain.gain.linearRampToValueAtTime(0.75, now + 1.4);
+    this.masterGain.gain.linearRampToValueAtTime(0.8, now + 1.2);
     return true;
   }
 
@@ -287,136 +359,102 @@ class BotanicalSoundscape {
     const now = ctx.currentTime;
     this.masterGain.gain.cancelScheduledValues(now);
     this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
-    this.masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.65);
+    this.masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.6);
 
     window.setTimeout(() => {
       if (!this.isPlaying) {
         this.stopAmbientLayers();
       }
-    }, 700);
+    }, 650);
   }
 
   public setUniverse(slug: FlowerSlug) {
     this.currentSlug = slug;
     if (!this.ctx || !this.isPlaying || this.padOscs.length === 0) return;
-    const chord = UNIVERSE_CHORDS[slug];
+    const scale = UNIVERSE_SCALES[slug];
     const now = this.ctx.currentTime;
     this.padOscs.forEach((osc, idx) => {
-      const targetFreq = chord[idx % chord.length];
+      const targetFreq = scale.pad[idx % scale.pad.length];
       osc.frequency.cancelScheduledValues(now);
-      osc.frequency.linearRampToValueAtTime(targetFreq, now + 1.8);
+      osc.frequency.linearRampToValueAtTime(targetFreq, now + 1.4);
     });
   }
 
   public playPetalStorm(slug: FlowerSlug) {
-    if (!this.ctx || !this.padGain || !this.isPlaying) return;
+    if (!this.ctx || !this.mixBus || !this.isPlaying) return;
     const ctx = this.ctx;
     const now = ctx.currentTime;
 
-    // Silky wind gust sweep
-    const noiseBuffer = this.createPinkNoiseBuffer(ctx, 1.5);
+    // Airy sunlit petal sweep
+    const noiseBuffer = this.createPinkNoiseBuffer(ctx, 1.35);
     const gust = ctx.createBufferSource();
     gust.buffer = noiseBuffer;
 
     const filter = ctx.createBiquadFilter();
     filter.type = "bandpass";
-    filter.Q.value = 1.4;
-    filter.frequency.setValueAtTime(280, now);
-    filter.frequency.exponentialRampToValueAtTime(1150, now + 0.55);
-    filter.frequency.exponentialRampToValueAtTime(340, now + 1.35);
+    filter.Q.value = 1.1;
+    filter.frequency.setValueAtTime(520, now);
+    filter.frequency.exponentialRampToValueAtTime(1650, now + 0.55);
+    filter.frequency.exponentialRampToValueAtTime(640, now + 1.25);
 
     const gustGain = ctx.createGain();
     gustGain.gain.setValueAtTime(0.0001, now);
-    gustGain.gain.linearRampToValueAtTime(0.42, now + 0.45);
-    gustGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+    gustGain.gain.linearRampToValueAtTime(0.24, now + 0.35);
+    gustGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.3);
 
     gust.connect(filter);
     filter.connect(gustGain);
-    gustGain.connect(this.padGain);
+    gustGain.connect(this.mixBus);
     gust.start(now);
-    gust.stop(now + 1.45);
+    gust.stop(now + 1.35);
 
-    // Two gentle wind-chime harmonics for the incoming universe
-    const chord = UNIVERSE_CHORDS[slug];
-    [chord[2] * 2, chord[4] * 2].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now + 0.52 + i * 0.14);
-      g.gain.setValueAtTime(0.0001, now + 0.52 + i * 0.14);
-      g.gain.linearRampToValueAtTime(0.11, now + 0.58 + i * 0.14);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4 + i * 0.14);
-      osc.connect(g);
-      g.connect(this.padGain!);
-      osc.start(now + 0.52 + i * 0.14);
-      osc.stop(now + 2.5 + i * 0.14);
+    // Cheerful ascending flutter of 4 garden chimes
+    const scale = UNIVERSE_SCALES[slug];
+    [0, 2, 3, 5].forEach((idx, i) => {
+      const freq = scale.melody[idx % scale.melody.length] * (i >= 2 ? 2 : 1);
+      this.playKalimbaNote(freq, 0.11, (i - 1.5) * 0.3, 0.35 + i * 0.11);
     });
   }
 
   public playStemAdd(slug: FlowerSlug) {
-    if (!this.ctx || !this.padGain || !this.isPlaying) return;
-    const ctx = this.ctx;
-    const now = ctx.currentTime;
-    const chord = UNIVERSE_CHORDS[slug];
-    const note = chord[Math.floor(Math.random() * chord.length)] * 2;
-
-    // Soft airy whoosh + delicate petal chime on landing
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(note * 0.96, now + 0.48);
-    osc.frequency.exponentialRampToValueAtTime(note, now + 0.56);
-
-    gain.gain.setValueAtTime(0.0001, now + 0.48);
-    gain.gain.linearRampToValueAtTime(0.14, now + 0.54);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.85);
-
-    osc.connect(gain);
-    gain.connect(this.padGain);
-    osc.start(now + 0.48);
-    osc.stop(now + 1.9);
+    if (!this.ctx || !this.mixBus || !this.isPlaying) return;
+    const scale = UNIVERSE_SCALES[slug];
+    const idx = Math.floor(Math.random() * (scale.melody.length - 1));
+    // Crisp cheerful double-note pop on landing
+    this.playKalimbaNote(scale.melody[idx], 0.13, -0.15, 0.45);
+    this.playKalimbaNote(scale.melody[idx + 1] * 2, 0.09, 0.15, 0.56);
   }
 
   public playGiftWrap(slug: FlowerSlug) {
-    if (!this.ctx || !this.padGain || !this.isPlaying) return;
+    if (!this.ctx || !this.mixBus || !this.isPlaying) return;
     const ctx = this.ctx;
     const now = ctx.currentTime;
 
-    // Gentle linen paper fold rustle
-    const paperNoise = this.createPinkNoiseBuffer(ctx, 0.9);
+    // Gentle crisp linen paper fold
+    const paperNoise = this.createPinkNoiseBuffer(ctx, 0.85);
     const src = ctx.createBufferSource();
     src.buffer = paperNoise;
 
     const filter = ctx.createBiquadFilter();
     filter.type = "highpass";
-    filter.frequency.setValueAtTime(900, now + 0.28);
+    filter.frequency.setValueAtTime(1100, now + 0.25);
 
     const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, now + 0.28);
-    g.gain.linearRampToValueAtTime(0.16, now + 0.45);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+    g.gain.setValueAtTime(0.0001, now + 0.25);
+    g.gain.linearRampToValueAtTime(0.14, now + 0.42);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
 
     src.connect(filter);
     filter.connect(g);
-    g.connect(this.padGain);
-    src.start(now + 0.28);
-    src.stop(now + 1.1);
+    g.connect(this.mixBus);
+    src.start(now + 0.25);
+    src.stop(now + 1.0);
 
-    // Warm ascending 3-note resolution as the "Wrapped with love." tag appears
-    const chord = UNIVERSE_CHORDS[slug];
-    [chord[1] * 2, chord[2] * 2, chord[4] * 2].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const noteGain = ctx.createGain();
-      const t = now + 1.15 + i * 0.12;
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, t);
-      noteGain.gain.setValueAtTime(0.0001, t);
-      noteGain.gain.linearRampToValueAtTime(0.11, t + 0.05);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, t + 2.3);
-      osc.connect(noteGain);
-      noteGain.connect(this.padGain!);
-      osc.start(t);
-      osc.stop(t + 2.4);
+    // Joyful 4-note music-box flourish as "Wrapped with love." appears
+    const scale = UNIVERSE_SCALES[slug];
+    [0, 1, 2, 4].forEach((idx, i) => {
+      const freq = scale.melody[idx % scale.melody.length] * (i === 3 ? 2 : 1);
+      this.playKalimbaNote(freq, 0.12, (i - 1.5) * 0.22, 1.05 + i * 0.13);
     });
   }
 
@@ -428,8 +466,7 @@ class BotanicalSoundscape {
       this.ctx = null;
     }
     this.masterGain = null;
-    this.reverbNode = null;
-    this.padGain = null;
+    this.mixBus = null;
   }
 }
 
