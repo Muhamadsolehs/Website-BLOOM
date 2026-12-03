@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #f7f4ee;
+  --color-linen: #efeae0;
+  --color-parchment: #e5decb;
+  --color-obsidian: #171916;
+  --color-moss: #3e5241;
+  --color-sage: #5e6459;
+  --color-ink: #1c1f1a;
+  --color-brass: #b69156;
+
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --background: #f7f4ee;
+  --foreground: #1c1f1a;
+}
+
+html {
+  background-color: #f7f4ee;
+  color: #1c1f1a;
+  scroll-behavior: auto;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom subtle editorial scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #efeae0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b9b2a1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3e5241;
+}
+
+@keyframes bloomMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-bloom-marquee {
+  animation: bloomMarquee 38s linear infinite;
+}
+
+.animate-bloom-marquee:hover {
+  animation-play-state: paused;
+}
