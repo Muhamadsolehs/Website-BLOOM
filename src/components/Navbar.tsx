@@ -13,7 +13,14 @@ const DECORATIVE_NAV = [
 ];
 
 export function Navbar() {
-  const { activeSlug, totalUniverses, scrollToId } = useAtelier();
+  const {
+    activeSlug,
+    totalUniverses,
+    scrollToId,
+    soundEnabled,
+    soundActive,
+    toggleSound,
+  } = useAtelier();
   const [scrolled, setScrolled] = useState(false);
   const activeUniverse = FLOWER_UNIVERSE_BY_SLUG[activeSlug];
 
@@ -56,14 +63,44 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2.5">
-          <span
-            className="h-1.5 w-1.5 rounded-full transition-colors duration-500"
-            style={{ backgroundColor: activeUniverse.themeAccent }}
-          />
-          <span className="font-mono text-xs tracking-[0.22em] text-ivory/90">
-            {activeUniverse.index} / {String(totalUniverses).padStart(2, "0")}
-          </span>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={soundEnabled && soundActive ? "Mute ambient sound" : "Enable calming ambient sound"}
+            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/15 backdrop-blur-xs px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-ivory/85 hover:bg-white/15 transition-colors cursor-pointer"
+          >
+            <span className="flex items-end gap-[2px] h-3" aria-hidden="true">
+              <span
+                className={`w-[2px] rounded-full bg-ivory transition-all duration-300 ${
+                  soundActive ? "h-2.5 animate-pulse" : soundEnabled ? "h-1.5 opacity-60" : "h-0.5 opacity-35"
+                }`}
+              />
+              <span
+                className={`w-[2px] rounded-full bg-ivory transition-all duration-300 ${
+                  soundActive ? "h-3 animate-pulse [animation-delay:180ms]" : soundEnabled ? "h-2 opacity-60" : "h-0.5 opacity-35"
+                }`}
+              />
+              <span
+                className={`w-[2px] rounded-full bg-ivory transition-all duration-300 ${
+                  soundActive ? "h-1.5 animate-pulse [animation-delay:340ms]" : soundEnabled ? "h-1 opacity-60" : "h-0.5 opacity-35"
+                }`}
+              />
+            </span>
+            <span className="hidden sm:inline">
+              {soundActive ? "Sound On" : soundEnabled ? "Tap for Sound" : "Muted"}
+            </span>
+          </button>
+
+          <div className="flex items-center gap-2.5">
+            <span
+              className="h-1.5 w-1.5 rounded-full transition-colors duration-500"
+              style={{ backgroundColor: activeUniverse.themeAccent }}
+            />
+            <span className="font-mono text-xs tracking-[0.22em] text-ivory/90">
+              {activeUniverse.index} / {String(totalUniverses).padStart(2, "0")}
+            </span>
+          </div>
         </div>
       </div>
     </header>

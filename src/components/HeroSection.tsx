@@ -57,7 +57,8 @@ const RESTING_ACCENT_POSITIONS = [
 ];
 
 export function HeroSection() {
-  const { activeSlug, setActiveSlug, scrollToId } = useAtelier();
+  const { activeSlug, setActiveSlug, scrollToId, unlockSound, playStormSfx } =
+    useAtelier();
   const [introVisible, setIntroVisible] = useState(true);
   const [stormSlug, setStormSlug] = useState<FlowerSlug>("roses");
   const [isLocked, setIsLocked] = useState(false);
@@ -172,6 +173,7 @@ export function HeroSection() {
       isTransitioningRef.current = true;
       setIsLocked(true);
       setStormSlug(outgoingUniverse.slug);
+      playStormSfx(incomingUniverse.slug);
 
       stormCtxRef.current?.revert();
 
@@ -316,7 +318,7 @@ export function HeroSection() {
         }
       }, heroRef);
     },
-    [setActiveSlug],
+    [setActiveSlug, playStormSfx],
   );
 
   // Clean up any active storm timeline on unmount
@@ -393,13 +395,25 @@ export function HeroSection() {
           <div className="intro-wordmark font-serif text-6xl sm:text-8xl lowercase tracking-[-0.03em]">
             bloom.
           </div>
-          <button
-            type="button"
-            onClick={() => setIntroVisible(false)}
-            className="mt-10 font-mono text-[10px] uppercase tracking-[0.26em] text-ivory/45 hover:text-ivory/85 transition-colors cursor-pointer"
-          >
-            Skip Intro
-          </button>
+          <div className="mt-10 flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => {
+                void unlockSound();
+                setIntroVisible(false);
+              }}
+              className="rounded-full border border-white/25 px-5 py-2 font-mono text-[10px] uppercase tracking-[0.24em] text-ivory/85 hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              Enter with Sound
+            </button>
+            <button
+              type="button"
+              onClick={() => setIntroVisible(false)}
+              className="font-mono text-[10px] uppercase tracking-[0.26em] text-ivory/45 hover:text-ivory/85 transition-colors cursor-pointer"
+            >
+              Skip
+            </button>
+          </div>
         </div>
       )}
 

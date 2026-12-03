@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import type { FlowerSlug } from "@/data/assets-manifest";
 import { FLOWER_UNIVERSES, FLOWER_UNIVERSE_BY_SLUG } from "@/data/flowers";
+import { useAtelier } from "./AtelierContext";
 
 type WrapThemeId = "ivory-gold" | "blush-burgundy" | "green-cream";
 
@@ -104,6 +105,7 @@ const BURST_VECTORS = [
 ];
 
 export function BespokeSection() {
+  const { playStemSfx, playWrapSfx } = useAtelier();
   const [stems, setStems] = useState<ComposedStem[]>(INITIAL_STEMS);
   const [wrapThemeId, setWrapThemeId] = useState<WrapThemeId>("ivory-gold");
   const [isWrapped, setIsWrapped] = useState(false);
@@ -174,6 +176,7 @@ export function BespokeSection() {
 
     setFlySlug(slug);
     setBurstSlug(slug);
+    playStemSfx(slug);
 
     flyCtxRef.current?.revert();
     flyCtxRef.current = gsap.context(() => {
@@ -271,6 +274,7 @@ export function BespokeSection() {
     if (isAnimatingWrap || stems.length === 0) return;
 
     setIsAnimatingWrap(true);
+    playWrapSfx(stems[0]?.slug ?? "roses");
     wrapCtxRef.current?.revert();
 
     wrapCtxRef.current = gsap.context(() => {
