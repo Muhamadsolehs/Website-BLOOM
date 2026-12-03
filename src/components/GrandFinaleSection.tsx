@@ -14,21 +14,25 @@ export function GrandFinaleSection() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from(".finale-bouquet-card", {
-        y: 44,
-        opacity: 0,
-        scale: 0.92,
-        duration: 0.85,
-        stagger: 0.09,
-        ease: "power3.out",
-        clearProps: "transform",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 75%",
-          once: true,
-          invalidateOnRefresh: true,
+      const cards = gsap.utils.toArray<HTMLElement>(".finale-bouquet-card");
+      gsap.fromTo(
+        cards,
+        { y: 36, opacity: 0, scale: 0.94 },
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          duration: 0.8,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "opacity,transform",
+          scrollTrigger: {
+            trigger: ".finale-grid",
+            start: "top 88%",
+            once: true,
+          },
         },
-      });
+      );
 
       const floaters = gsap.utils.toArray<HTMLElement>(".finale-floating-petal");
       floaters.forEach((el, idx) => {
@@ -84,7 +88,7 @@ export function GrandFinaleSection() {
         </div>
 
         {/* All 6 Bouquets Ensemble (2x3 on mobile 9:16, 3x2 / panoramic on desktop) */}
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-7">
+        <div className="finale-grid grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-7">
           {FLOWER_UNIVERSES.map((universe) => (
             <button
               key={universe.slug}
@@ -96,7 +100,7 @@ export function GrandFinaleSection() {
               style={{
                 background: `radial-gradient(circle at 50% 45%, ${universe.themeBg}99 0%, #171916 88%)`,
               }}
-              className="finale-bouquet-card group relative rounded-3xl border border-white/12 p-4 sm:p-7 flex flex-col items-center justify-between gap-4 text-center hover:border-white/35 transition-all cursor-pointer"
+              className="finale-bouquet-card group relative rounded-3xl border border-white/12 p-4 sm:p-7 flex flex-col items-center justify-between gap-4 text-center hover:border-white/35 transition-colors duration-300 cursor-pointer"
             >
               <div className="w-full flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-ivory/65">
                 <span>{universe.index}</span>
