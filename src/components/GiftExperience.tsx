@@ -258,13 +258,17 @@ export function GiftExperience({ routeSlug }: { routeSlug?: string }) {
     <div
       ref={rootRef}
       style={{
-        background: `radial-gradient(circle at 50% 30%, ${focalUniverse.themeBg} 0%, ${focalUniverse.themeBgDeep} 52%, #131512 100%)`,
+        background: `radial-gradient(circle at 46% 32%, ${wrapTheme.stageBg} 0%, ${wrapTheme.stageBgDeep} 62%, #10120F 100%)`,
       }}
       className="relative min-h-[100svh] w-full text-ivory overflow-hidden flex flex-col justify-between"
     >
-      {/* Subtle Ambient Glow */}
+      {/* Subtle Ambient Glow Harmonizing Bouquet Theme & Flowers */}
       <div
-        className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[65svh] w-[65svh] rounded-full blur-3xl opacity-65"
+        className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[68svh] w-[68svh] rounded-full blur-3xl opacity-75"
+        style={{ backgroundColor: wrapTheme.stageGlow }}
+      />
+      <div
+        className="pointer-events-none absolute top-1/2 left-1/3 -translate-x-1/2 -translate-y-1/2 h-[44svh] w-[44svh] rounded-full blur-3xl opacity-55"
         style={{ backgroundColor: focalUniverse.themeGlow }}
       />
 
@@ -329,7 +333,10 @@ export function GiftExperience({ routeSlug }: { routeSlug?: string }) {
               bloom. Private Delivery
             </div>
 
-            <div className="mx-auto h-14 w-14 rounded-full bg-[#590D22] text-ivory flex items-center justify-center font-serif italic text-xl shadow-inner">
+            <div
+              className="mx-auto h-14 w-14 rounded-full text-ivory flex items-center justify-center font-serif italic text-xl shadow-inner"
+              style={{ backgroundColor: wrapTheme.stageBg }}
+            >
               b.
             </div>
 
@@ -399,8 +406,11 @@ export function GiftExperience({ routeSlug }: { routeSlug?: string }) {
             <div
               ref={giftStageRef}
               onClick={handleGiftBouquetTap}
-              className="gift-reveal-bouquet relative h-[410px] sm:h-[500px] w-full max-w-[460px] rounded-[2rem] border border-white/15 bg-black/20 backdrop-blur-xs flex items-center justify-center overflow-hidden p-6 shadow-[0_32px_80px_rgba(0,0,0,0.42)] cursor-pointer"
-              style={{ willChange: "transform" }}
+              style={{
+                background: `radial-gradient(circle at 50% 42%, ${wrapTheme.stageBg}cc 0%, ${wrapTheme.stageBgDeep}dd 85%)`,
+                willChange: "transform",
+              }}
+              className="gift-reveal-bouquet relative h-[410px] sm:h-[500px] w-full max-w-[460px] rounded-[2rem] border border-white/15 backdrop-blur-xs flex items-center justify-center overflow-hidden p-6 shadow-[0_32px_80px_rgba(0,0,0,0.42)] cursor-pointer"
             >
               {/* Opening Petal Burst */}
               <div

@@ -78,6 +78,7 @@ export function BespokeSection() {
   const stemCounterRef = useRef(4);
 
   const wrapTheme = WRAP_THEMES.find((t) => t.id === wrapThemeId) ?? WRAP_THEMES[0];
+  const focalFlower = FLOWER_UNIVERSE_BY_SLUG[stems[0]?.slug ?? "roses"];
 
   useEffect(() => {
     return () => {
@@ -385,16 +386,26 @@ export function BespokeSection() {
           <div className="lg:col-span-6 xl:col-span-7 lg:sticky lg:top-24">
             <div
               ref={stageRef}
-              className="relative h-[430px] sm:h-[520px] lg:h-[600px] rounded-[2rem] border border-ink/12 bg-[#222520] overflow-hidden flex items-center justify-center p-4 sm:p-6 shadow-[0_28px_70px_rgba(23,25,22,0.16)]"
+              style={{
+                background: `radial-gradient(circle at 50% 42%, ${wrapTheme.stageBg} 0%, ${wrapTheme.stageBgDeep} 74%, #111310 100%)`,
+              }}
+              className="relative h-[430px] sm:h-[520px] lg:h-[600px] rounded-[2rem] border border-ink/12 overflow-hidden flex items-center justify-center p-4 sm:p-6 shadow-[0_28px_70px_rgba(23,25,22,0.16)] transition-[background] duration-500"
             >
-              <span className="pointer-events-none absolute top-5 left-6 font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/55">
+              <span className="pointer-events-none absolute top-5 left-6 font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/65">
                 Atelier Table · {wrapTheme.label}
               </span>
-              <span className="pointer-events-none absolute top-5 right-6 font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/55">
+              <span className="pointer-events-none absolute top-5 right-6 font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/65">
                 {isWrapped ? "Wrapped" : "Unwrapped"}
               </span>
 
-              <div className="pointer-events-none absolute h-80 w-80 rounded-full bg-ivory/[0.06] blur-3xl" />
+              <div
+                className="pointer-events-none absolute h-80 w-80 rounded-full blur-3xl transition-colors duration-500"
+                style={{ backgroundColor: wrapTheme.stageGlow }}
+              />
+              <div
+                className="pointer-events-none absolute h-56 w-56 rounded-full blur-2xl opacity-70 transition-colors duration-500"
+                style={{ backgroundColor: focalFlower.themeGlow }}
+              />
 
               {/* Flying Stem Overlay */}
               <div
@@ -605,13 +616,18 @@ export function BespokeSection() {
               </div>
             </div>
 
-            {/* 02: Paper & Ribbon */}
+            {/* 02: Paper & Ribbon (10 Themes) */}
             <div className="space-y-3 border-t border-ink/12 pt-5">
-              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-moss block">
-                02 · Paper & Ribbon Palette
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-moss">
+                  02 · Paper & Ribbon Palette
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-sage">
+                  10 Themes
+                </span>
+              </div>
 
-              <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-2 gap-2">
                 {WRAP_THEMES.map((theme) => {
                   const selected = theme.id === wrapThemeId;
                   return (
@@ -619,27 +635,24 @@ export function BespokeSection() {
                       key={theme.id}
                       type="button"
                       disabled={isAnimatingWrap}
-                      onClick={() => {
-                        setWrapThemeId(theme.id);
-                        if (isWrapped) resetWrapInstant();
-                      }}
-                      className={`rounded-xl border p-2.5 sm:p-3 text-left transition-colors cursor-pointer ${
+                      onClick={() => setWrapThemeId(theme.id)}
+                      className={`rounded-xl border px-3 py-2 text-left transition-colors flex items-center gap-2.5 cursor-pointer ${
                         selected
                           ? "border-ink bg-ink text-ivory"
                           : "border-ink/12 bg-ivory text-ink hover:bg-parchment/70"
                       }`}
                     >
-                      <div className="flex items-center gap-1.5 mb-1.5">
+                      <div className="flex items-center shrink-0">
                         <span
                           className="h-3.5 w-3.5 rounded-full border border-black/15"
                           style={{ backgroundColor: theme.swatchA }}
                         />
                         <span
-                          className="h-3.5 w-3.5 rounded-full border border-black/15"
+                          className="-ml-1 h-3.5 w-3.5 rounded-full border border-black/15"
                           style={{ backgroundColor: theme.swatchB }}
                         />
                       </div>
-                      <div className="text-[11px] sm:text-xs font-medium leading-tight">
+                      <div className="text-[11px] font-medium leading-tight truncate">
                         {theme.label}
                       </div>
                     </button>

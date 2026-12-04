@@ -1,5 +1,5 @@
 import type { FlowerSlug } from "@/data/assets-manifest";
-import type { WrapThemeId } from "@/data/wrap-themes";
+import { WRAP_THEMES, type WrapThemeId } from "@/data/wrap-themes";
 
 export interface GiftPayload {
   stems: FlowerSlug[];
@@ -19,11 +19,7 @@ const VALID_SLUGS = new Set<FlowerSlug>([
   "tulips",
 ]);
 
-const VALID_WRAPS = new Set<WrapThemeId>([
-  "ivory-gold",
-  "blush-burgundy",
-  "green-cream",
-]);
+const VALID_WRAPS = new Set<WrapThemeId>(WRAP_THEMES.map((t) => t.id));
 
 const DEFAULT_GIFT: GiftPayload = {
   stems: ["roses", "peonies", "lilies"],
