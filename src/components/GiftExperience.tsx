@@ -7,7 +7,7 @@ import gsap from "gsap";
 import type { FlowerSlug } from "@/data/assets-manifest";
 import { FLOWER_UNIVERSE_BY_SLUG } from "@/data/flowers";
 import { STEM_SLOTS, WRAP_THEME_BY_ID } from "@/data/wrap-themes";
-import { decodeGiftPayload } from "@/lib/gift-link";
+import { decodeGiftFromSearchParams } from "@/lib/gift-link";
 import { soundscape } from "@/lib/soundscape";
 import { PetalTapRipple } from "./PetalTapRipple";
 
@@ -33,10 +33,12 @@ const REVEAL_BURST = [
   { x: 65, y: -65, r: 78 },
 ];
 
-export function GiftExperience() {
+export function GiftExperience({ routeSlug }: { routeSlug?: string }) {
   const searchParams = useSearchParams();
-  const encoded = searchParams.get("g");
-  const gift = useMemo(() => decodeGiftPayload(encoded), [encoded]);
+  const gift = useMemo(
+    () => decodeGiftFromSearchParams(searchParams, routeSlug),
+    [searchParams, routeSlug],
+  );
 
   const [isOpened, setIsOpened] = useState(false);
   const [musicActive, setMusicActive] = useState(false);

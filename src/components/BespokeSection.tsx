@@ -5,7 +5,13 @@ import gsap from "gsap";
 import type { FlowerSlug } from "@/data/assets-manifest";
 import { FLOWER_UNIVERSES, FLOWER_UNIVERSE_BY_SLUG } from "@/data/flowers";
 import { STEM_SLOTS, WRAP_THEMES, type WrapThemeId } from "@/data/wrap-themes";
-import { buildGiftPath, buildMailtoHref } from "@/lib/gift-link";
+import {
+  buildDefaultGiftSlug,
+  buildGiftPath,
+  buildMailtoHref,
+  buildShareGreeting,
+  slugifyGiftSegment,
+} from "@/lib/gift-link";
 import { useAtelier } from "./AtelierContext";
 
 interface ComposedStem {
@@ -43,8 +49,9 @@ export function BespokeSection() {
   const [fromName, setFromName] = useState("");
   const [forName, setForName] = useState("");
   const [giftNote, setGiftNote] = useState("");
+  const [customSlug, setCustomSlug] = useState("");
   const [recipientEmail, setRecipientEmail] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [copiedMode, setCopiedMode] = useState<"none" | "greeting" | "url">("none");
   const originUrl = useSyncExternalStore(
     () => () => {},
     () => window.location.origin,
@@ -86,12 +93,21 @@ export function BespokeSection() {
       from: fromName.trim() || "Someone Who Cares",
       to: forName.trim() || "You",
       note: giftNote.trim() || undefined,
+      customSlug: customSlug.trim() || undefined,
     }),
-    [stems, wrapThemeId, fromName, forName, giftNote],
+    [stems, wrapThemeId, fromName, forName, giftNote, customSlug],
   );
 
+  const defaultSlugPreview = useMemo(
+    () => buildDefaultGiftSlug(forName.trim() || "You", fromName.trim() || "Someone Who Cares"),
+    [forName, fromName],
+  );
   const giftRelativePath = useMemo(() => buildGiftPath(giftPayload), [giftPayload]);
   const fullGiftUrl = originUrl ? `${originUrl}${giftRelativePath}` : giftRelativePath;
+  const shareGreeting = useMemo(
+    () => buildShareGreeting(giftPayload, fullGiftUrl),
+    [giftPayload, fullGiftUrl],
+  );
   const mailtoHref = useMemo(
     () => buildMailtoHref(giftPayload, fullGiftUrl, recipientEmail),
     [giftPayload, fullGiftUrl, recipientEmail],
@@ -302,22 +318,19 @@ export function BespokeSection() {
     }, stageRef);
   };
 
-  const handleCopyLink = async () => {
+  const copyTextToClipboard = async (text: string, mode: "greeting" | "url") => {
     try {
-      await navigator.clipboard.writeText(fullGiftUrl);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2400);
+      await navigator.clipboard.writeText(text);
     } catch {
-      // Fallback copy via temporary input if clipboard API is restricted
-      const input = document.createElement("input");
-      input.value = fullGiftUrl;
-      document.body.appendChild(input);
-      input.select();
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
       document.execCommand("copy");
-      document.body.removeChild(input);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2400);
+      document.body.removeChild(textarea);
     }
+    setCopiedMode(mode);
+    window.setTimeout(() => setCopiedMode("none"), 2600);
   };
 
   const burstPetals = FLOWER_UNIVERSE_BY_SLUG[burstSlug].petalPaths.slice(
@@ -729,39 +742,79 @@ export function BespokeSection() {
               )}
             </div>
 
-            {/* 05: Delivery Options (Revealed once wrapped, or anytime user wants to send) */}
+            {/* 05: Delivery Options (Revealed once wrapped) */}
             {isWrapped && (
               <div className="rounded-2xl border border-moss/25 bg-ivory p-4 sm:p-5 space-y-4">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-moss">
-                    Ready to Send · Private Gift Page
+                    Ready to Send · Custom Gift Link
                   </span>
-                  <a
-                    href={giftRelativePath}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink underline underline-offset-4 hover:text-moss"
-                  >
-                    Preview Gift Page ↗
-                  </a>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => void copyTextToClipboard(fullGiftUrl, "url")}
+                      className="font-mono text-[10px] uppercase tracking-[0.16em] text-sage hover:text-ink transition-colors cursor-pointer"
+                    >
+                      {copiedMode === "url" ? "URL Copied ✓" : "Copy URL Only"}
+                    </button>
+                    <a
+                      href={giftRelativePath}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink underline underline-offset-4 hover:text-moss"
+                    >
+                      Preview ↗
+                    </a>
+                  </div>
                 </div>
 
-                {/* Direct Link Option */}
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    type="text"
-                    readOnly
-                    value={fullGiftUrl}
-                    aria-label="Shareable bouquet gift URL"
-                    className="flex-1 rounded-xl border border-ink/12 bg-linen/70 px-3 py-2 font-mono text-[11px] text-ink/80 truncate focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => void handleCopyLink()}
-                    className="shrink-0 rounded-xl bg-moss px-4 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ivory hover:bg-ink transition-colors cursor-pointer"
+                {/* Custom Readable Slug Input */}
+                <div className="space-y-1">
+                  <label
+                    htmlFor="gift-custom-slug"
+                    className="font-mono text-[10px] uppercase tracking-[0.18em] text-sage block"
                   >
-                    {copied ? "Link Copied ✓" : "Copy Link"}
-                  </button>
+                    Custom Link Name (Optional)
+                  </label>
+                  <div className="flex items-center rounded-xl border border-ink/12 bg-linen/60 px-3 py-2 text-xs">
+                    <span className="font-mono text-[11px] text-sage shrink-0">/gift/</span>
+                    <input
+                      id="gift-custom-slug"
+                      type="text"
+                      maxLength={48}
+                      value={customSlug}
+                      onChange={(e) => setCustomSlug(slugifyGiftSegment(e.target.value))}
+                      placeholder={defaultSlugPreview}
+                      className="w-full bg-transparent font-mono text-[11px] text-ink placeholder:text-sage/60 focus:outline-none ml-0.5"
+                    />
+                  </div>
+                </div>
+
+                {/* Readable URL + Copy Invite Button (Includes Opening Sentence) */}
+                <div className="space-y-2">
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      readOnly
+                      value={fullGiftUrl}
+                      aria-label="Shareable custom bouquet gift URL"
+                      className="flex-1 rounded-xl border border-ink/12 bg-linen/70 px-3 py-2 font-mono text-[11px] text-ink/80 truncate focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void copyTextToClipboard(shareGreeting, "greeting")}
+                      className="shrink-0 rounded-xl bg-moss px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ivory hover:bg-ink transition-colors cursor-pointer"
+                    >
+                      {copiedMode === "greeting" ? "Copied + Pesan ✓" : "Copy Link + Pesan"}
+                    </button>
+                  </div>
+
+                  <div className="rounded-xl border border-ink/10 bg-linen/45 px-3 py-2.5 text-[11px] leading-relaxed text-ink/75 whitespace-pre-line break-words [overflow-wrap:anywhere]">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-moss block mb-1">
+                      Preview Teks yang Disalin:
+                    </span>
+                    {shareGreeting}
+                  </div>
                 </div>
 
                 {/* Email Delivery Option */}
