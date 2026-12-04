@@ -81,7 +81,22 @@ export function Footer() {
             key={`footer-stem-${u.slug}`}
             src={u.flower.path}
             alt={u.shortName}
-            className="footer-growing-stem h-32 sm:h-52 md:h-68 w-auto max-w-[16%] object-contain object-bottom drop-shadow-[0_-10px_24px_rgba(0,0,0,0.5)]"
+            onClick={(e) => {
+              const baseRot = (idx - 2.5) * 2.5;
+              gsap.fromTo(
+                e.currentTarget,
+                { rotation: baseRot },
+                {
+                  keyframes: [
+                    { rotation: baseRot - 5, y: -6, duration: 0.18, ease: "power2.out" },
+                    { rotation: baseRot + 4, y: -2, duration: 0.22, ease: "sine.inOut" },
+                    { rotation: baseRot, y: 0, duration: 0.32, ease: "power2.out" },
+                  ],
+                  overwrite: "auto",
+                },
+              );
+            }}
+            className="footer-growing-stem h-32 sm:h-52 md:h-68 w-auto max-w-[16%] object-contain object-bottom drop-shadow-[0_-10px_24px_rgba(0,0,0,0.5)] cursor-pointer"
             style={{
               transform: `rotate(${(idx - 2.5) * 2.5}deg)`,
               willChange: "transform, opacity",

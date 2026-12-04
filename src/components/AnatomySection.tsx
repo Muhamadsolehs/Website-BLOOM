@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FLOWER_UNIVERSES, FLOWER_UNIVERSE_BY_SLUG } from "@/data/flowers";
 import { useAtelier } from "./AtelierContext";
 
 gsap.registerPlugin(ScrollTrigger);
+
+type AnatomyFocus = "all" | "corolla" | "foliage" | "stem";
 
 const ANATOMY_PETAL_ORBITS = [
   { x: -165, y: -155, rot: -32, top: "14%", left: "16%", size: "w-14 sm:w-18" },
@@ -21,9 +23,45 @@ const ANATOMY_PETAL_ORBITS = [
 
 export function AnatomySection() {
   const { activeSlug, setActiveSlug, scrollToId } = useAtelier();
+  const [focusPart, setFocusPart] = useState<AnatomyFocus>("all");
   const flower = FLOWER_UNIVERSE_BY_SLUG[activeSlug];
   const sectionRef = useRef<HTMLElement>(null);
   const stemRef = useRef<HTMLImageElement>(null);
+  const stemFocusRef = useRef<HTMLDivElement>(null);
+
+  // Smooth specimen entrance & interactive anatomical zoom focus
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      if (stemRef.current) {
+        gsap.fromTo(
+          stemRef.current,
+          { opacity: 0.35, scale: 0.92 },
+          { opacity: 1, scale: 1, duration: 0.55, ease: "power2.out" },
+        );
+      }
+    }, sectionRef);
+    return () => ctx.revert();
+  }, [activeSlug]);
+
+  useEffect(() => {
+    if (!stemFocusRef.current) return;
+    const focusTransforms: Record<AnatomyFocus, { y: number; scale: number }> = {
+      all: { y: 0, scale: 1 },
+      corolla: { y: 78, scale: 1.28 },
+      foliage: { y: -12, scale: 1.18 },
+      stem: { y: -95, scale: 1.25 },
+    };
+    const target = focusTransforms[focusPart];
+    const ctx = gsap.context(() => {
+      gsap.to(stemFocusRef.current, {
+        y: target.y,
+        scale: target.scale,
+        duration: 0.55,
+        ease: "power3.out",
+      });
+    }, sectionRef);
+    return () => ctx.revert();
+  }, [focusPart]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -128,36 +166,78 @@ export function AnatomySection() {
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div className="md:col-span-6 lg:col-span-4 space-y-4 sm:space-y-5 order-2 lg:order-1">
-            <div className="rounded-2xl border border-ivory/12 bg-white/[0.03] p-4 sm:p-5 space-y-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-brass">
-                01 · Corolla Structure
-              </span>
+            <button
+              type="button"
+              onClick={() => setFocusPart((p) => (p === "corolla" ? "all" : "corolla"))}
+              className={`w-full text-left rounded-2xl border p-4 sm:p-5 space-y-2 transition-colors duration-300 cursor-pointer ${
+                focusPart === "corolla"
+                  ? "border-brass bg-white/[0.08]"
+                  : "border-ivory/12 bg-white/[0.03] hover:border-ivory/35"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-brass">
+                  01 · Corolla Structure
+                </span>
+                <span className="font-mono text-[9px] uppercase tracking-wider text-ivory/50">
+                  {focusPart === "corolla" ? "Focused" : "Tap to Focus"}
+                </span>
+              </div>
               <p className="text-sm leading-relaxed text-ivory/85">
                 {flower.anatomyNotes.corolla}
               </p>
-            </div>
+            </button>
 
-            <div className="rounded-2xl border border-ivory/12 bg-white/[0.03] p-4 sm:p-5 space-y-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-brass">
-                02 · Foliage & Collar
-              </span>
+            <button
+              type="button"
+              onClick={() => setFocusPart((p) => (p === "foliage" ? "all" : "foliage"))}
+              className={`w-full text-left rounded-2xl border p-4 sm:p-5 space-y-2 transition-colors duration-300 cursor-pointer ${
+                focusPart === "foliage"
+                  ? "border-brass bg-white/[0.08]"
+                  : "border-ivory/12 bg-white/[0.03] hover:border-ivory/35"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-brass">
+                  02 · Foliage & Collar
+                </span>
+                <span className="font-mono text-[9px] uppercase tracking-wider text-ivory/50">
+                  {focusPart === "foliage" ? "Focused" : "Tap to Focus"}
+                </span>
+              </div>
               <p className="text-sm leading-relaxed text-ivory/85">
                 {flower.anatomyNotes.foliage}
               </p>
-            </div>
+            </button>
 
-            <div className="rounded-2xl border border-ivory/12 bg-white/[0.03] p-4 sm:p-5 space-y-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-brass">
-                03 · Stem Architecture
-              </span>
+            <button
+              type="button"
+              onClick={() => setFocusPart((p) => (p === "stem" ? "all" : "stem"))}
+              className={`w-full text-left rounded-2xl border p-4 sm:p-5 space-y-2 transition-colors duration-300 cursor-pointer ${
+                focusPart === "stem"
+                  ? "border-brass bg-white/[0.08]"
+                  : "border-ivory/12 bg-white/[0.03] hover:border-ivory/35"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-brass">
+                  03 · Stem Architecture
+                </span>
+                <span className="font-mono text-[9px] uppercase tracking-wider text-ivory/50">
+                  {focusPart === "stem" ? "Focused" : "Tap to Focus"}
+                </span>
+              </div>
               <p className="text-sm leading-relaxed text-ivory/85">
                 {flower.anatomyNotes.stem}
               </p>
-            </div>
+            </button>
           </div>
 
           <div className="md:col-span-6 lg:col-span-5 order-1 lg:order-2">
-            <div className="relative mx-auto h-[370px] sm:h-[460px] lg:h-[540px] max-w-[460px] rounded-[2rem] border border-ivory/12 bg-[#1D201B] flex items-center justify-center overflow-hidden p-6 sm:p-8">
+            <div
+              onClick={() => setFocusPart("all")}
+              className="relative mx-auto h-[370px] sm:h-[460px] lg:h-[540px] max-w-[460px] rounded-[2rem] border border-ivory/12 bg-[#1D201B] flex items-center justify-center overflow-hidden p-6 sm:p-8 cursor-pointer"
+            >
               <div className="pointer-events-none absolute inset-y-8 left-1/2 w-px bg-gradient-to-b from-transparent via-ivory/15 to-transparent" />
               <div className="pointer-events-none absolute inset-x-8 top-1/2 h-px bg-gradient-to-r from-transparent via-ivory/15 to-transparent" />
 
@@ -180,14 +260,20 @@ export function AnatomySection() {
                 );
               })}
 
-              <img
-                ref={stemRef}
-                key={flower.flower.path}
-                src={flower.flower.path}
-                alt={`${flower.universeTitle} single stem`}
-                className="relative z-10 max-h-[86%] w-auto object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.55)]"
+              <div
+                ref={stemFocusRef}
+                className="relative z-10 h-full w-full flex items-center justify-center"
                 style={{ willChange: "transform" }}
-              />
+              >
+                <img
+                  ref={stemRef}
+                  key={flower.flower.path}
+                  src={flower.flower.path}
+                  alt={`${flower.universeTitle} single stem`}
+                  className="max-h-[86%] w-auto object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.55)]"
+                  style={{ willChange: "transform" }}
+                />
+              </div>
 
               <span className="absolute bottom-4 left-5 font-mono text-[10px] uppercase tracking-[0.2em] text-ivory/55">
                 Single Stem · {flower.flower.width}×{flower.flower.height}px

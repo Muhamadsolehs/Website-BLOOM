@@ -432,7 +432,22 @@ export function BespokeSection() {
               {/* Composed Stems Cluster */}
               <div
                 ref={bouquetClusterRef}
-                className="relative z-10 flex items-center justify-center h-[300px] sm:h-[370px] lg:h-[410px] w-full"
+                onClick={() => {
+                  if (isAnimatingWrap || !bouquetClusterRef.current) return;
+                  gsap.fromTo(
+                    bouquetClusterRef.current,
+                    { rotation: 0 },
+                    {
+                      keyframes: [
+                        { rotation: -2.2, duration: 0.18, ease: "power2.out" },
+                        { rotation: 2.0, duration: 0.22, ease: "sine.inOut" },
+                        { rotation: 0, duration: 0.3, ease: "power2.out" },
+                      ],
+                      overwrite: "auto",
+                    },
+                  );
+                }}
+                className="relative z-10 flex items-center justify-center h-[300px] sm:h-[370px] lg:h-[410px] w-full cursor-pointer"
                 style={{ willChange: "transform" }}
               >
                 {stems.map((stem, idx) => {

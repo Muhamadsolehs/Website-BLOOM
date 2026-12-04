@@ -10,8 +10,9 @@ import React, {
   useState,
 } from "react";
 import type { FlowerSlug } from "@/data/assets-manifest";
-import { FLOWER_UNIVERSES } from "@/data/flowers";
+import { FLOWER_UNIVERSES, FLOWER_UNIVERSE_BY_SLUG } from "@/data/flowers";
 import { soundscape } from "@/lib/soundscape";
+import { PetalTapRipple } from "./PetalTapRipple";
 
 interface AtelierContextValue {
   activeSlug: FlowerSlug;
@@ -156,7 +157,14 @@ export function AtelierProvider({ children }: { children: React.ReactNode }) {
     ],
   );
 
-  return <AtelierContext.Provider value={value}>{children}</AtelierContext.Provider>;
+  const activePetalPaths = FLOWER_UNIVERSE_BY_SLUG[activeSlug].petalPaths;
+
+  return (
+    <AtelierContext.Provider value={value}>
+      {children}
+      <PetalTapRipple petalPaths={activePetalPaths} />
+    </AtelierContext.Provider>
+  );
 }
 
 export function useAtelier() {

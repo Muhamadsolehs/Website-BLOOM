@@ -9,6 +9,7 @@ import { FLOWER_UNIVERSE_BY_SLUG } from "@/data/flowers";
 import { STEM_SLOTS, WRAP_THEME_BY_ID } from "@/data/wrap-themes";
 import { decodeGiftPayload } from "@/lib/gift-link";
 import { soundscape } from "@/lib/soundscape";
+import { PetalTapRipple } from "./PetalTapRipple";
 
 const AMBIENT_PETAL_SLOTS = [
   { top: "10%", left: "6%", size: "w-10 sm:w-14", rot: -20 },
@@ -44,6 +45,7 @@ export function GiftExperience() {
   const rootRef = useRef<HTMLDivElement>(null);
   const revealRef = useRef<HTMLDivElement>(null);
   const veilRef = useRef<HTMLDivElement>(null);
+  const giftStageRef = useRef<HTMLDivElement>(null);
   const openCtxRef = useRef<gsap.Context | null>(null);
   const revealCtxRef = useRef<gsap.Context | null>(null);
   const openTimerRef = useRef<number | null>(null);
@@ -76,6 +78,66 @@ export function GiftExperience() {
       accent: FLOWER_UNIVERSE_BY_SLUG[slug].themeAccent,
     }));
   }, [gift.stems]);
+
+  const giftTapPetals = useMemo(
+    () => decorativePetals.map((item) => item.petalPath),
+    [decorativePetals],
+  );
+
+  // Subtle pointer tilt on desktop gift stage
+  useEffect(() => {
+    if (!isOpened || typeof window === "undefined") return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const stage = giftStageRef.current;
+    if (!stage) return;
+
+    const rx = gsap.quickTo(stage, "rotation", { duration: 0.6, ease: "power3.out" });
+    const px = gsap.quickTo(stage, "x", { duration: 0.6, ease: "power3.out" });
+    const py = gsap.quickTo(stage, "y", { duration: 0.6, ease: "power3.out" });
+
+    const onMove = (e: PointerEvent) => {
+      const rect = stage.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      px(nx * 10);
+      py(ny * 8);
+      rx(nx * 2.2);
+    };
+
+    const onLeave = () => {
+      px(0);
+      py(0);
+      rx(0);
+    };
+
+    stage.addEventListener("pointermove", onMove, { passive: true });
+    stage.addEventListener("pointerleave", onLeave, { passive: true });
+    return () => {
+      stage.removeEventListener("pointermove", onMove);
+      stage.removeEventListener("pointerleave", onLeave);
+    };
+  }, [isOpened]);
+
+  const handleGiftBouquetTap = () => {
+    if (!giftStageRef.current) return;
+    if (musicActive) {
+      soundscape.playStemAdd(focalSlug);
+    }
+    gsap.fromTo(
+      giftStageRef.current,
+      { scale: 1, rotation: 0 },
+      {
+        keyframes: [
+          { scale: 1.03, rotation: -2, duration: 0.16, ease: "power2.out" },
+          { scale: 1.01, rotation: 1.8, duration: 0.2, ease: "sine.inOut" },
+          { scale: 1, rotation: 0, duration: 0.3, ease: "power2.out" },
+        ],
+        overwrite: "auto",
+      },
+    );
+  };
 
   // Clean up romantic soundtrack and GSAP contexts on unmount
   useEffect(() => {
@@ -332,7 +394,12 @@ export function GiftExperience() {
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center min-w-0">
           {/* Wrapped Bouquet Visual Stage */}
           <div className="lg:col-span-6 min-w-0 flex items-center justify-center">
-            <div className="gift-reveal-bouquet relative h-[410px] sm:h-[500px] w-full max-w-[460px] rounded-[2rem] border border-white/15 bg-black/20 backdrop-blur-xs flex items-center justify-center overflow-hidden p-6 shadow-[0_32px_80px_rgba(0,0,0,0.42)]">
+            <div
+              ref={giftStageRef}
+              onClick={handleGiftBouquetTap}
+              className="gift-reveal-bouquet relative h-[410px] sm:h-[500px] w-full max-w-[460px] rounded-[2rem] border border-white/15 bg-black/20 backdrop-blur-xs flex items-center justify-center overflow-hidden p-6 shadow-[0_32px_80px_rgba(0,0,0,0.42)] cursor-pointer"
+              style={{ willChange: "transform" }}
+            >
               {/* Opening Petal Burst */}
               <div
                 aria-hidden="true"
@@ -557,6 +624,8 @@ export function GiftExperience() {
           <span>← Back to Main Website</span>
         </Link>
       </footer>
+
+      {isOpened && <PetalTapRipple petalPaths={giftTapPetals} />}
     </div>
   );
 }

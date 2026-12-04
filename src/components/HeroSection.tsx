@@ -57,7 +57,7 @@ const RESTING_ACCENT_POSITIONS = [
 ];
 
 export function HeroSection() {
-  const { activeSlug, setActiveSlug, scrollToId, unlockSound, playStormSfx } =
+  const { activeSlug, setActiveSlug, scrollToId, unlockSound, playStormSfx, playStemSfx } =
     useAtelier();
   const [introVisible, setIntroVisible] = useState(true);
   const [stormSlug, setStormSlug] = useState<FlowerSlug>("roses");
@@ -67,6 +67,7 @@ export function HeroSection() {
   const stageRef = useRef<HTMLDivElement>(null);
   const dragProxyRef = useRef<HTMLDivElement>(null);
   const bouquetImgRef = useRef<HTMLImageElement>(null);
+  const bouquetParallaxRef = useRef<HTMLDivElement>(null);
   const backdropTitleRef = useRef<HTMLDivElement>(null);
   const stormLayerRef = useRef<HTMLDivElement>(null);
   const introOverlayRef = useRef<HTMLDivElement>(null);
@@ -368,6 +369,68 @@ export function HeroSection() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [triggerUniverseTransition]);
 
+  // Lightweight GPU pointer parallax on desktop (pointer: fine)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const stage = stageRef.current;
+    const bouquetWrap = bouquetParallaxRef.current;
+    const titleWrap = backdropTitleRef.current;
+    if (!stage || !bouquetWrap || !titleWrap) return;
+
+    const bx = gsap.quickTo(bouquetWrap, "x", { duration: 0.65, ease: "power3.out" });
+    const by = gsap.quickTo(bouquetWrap, "y", { duration: 0.65, ease: "power3.out" });
+    const brot = gsap.quickTo(bouquetWrap, "rotation", { duration: 0.75, ease: "power3.out" });
+    const tx = gsap.quickTo(titleWrap, "x", { duration: 0.85, ease: "power3.out" });
+    const ty = gsap.quickTo(titleWrap, "y", { duration: 0.85, ease: "power3.out" });
+
+    const onMove = (e: PointerEvent) => {
+      if (isTransitioningRef.current) return;
+      const rect = stage.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      bx(nx * 18);
+      by(ny * 12);
+      brot(nx * 2.2);
+      tx(-nx * 22);
+      ty(-ny * 14);
+    };
+
+    const onLeave = () => {
+      bx(0);
+      by(0);
+      brot(0);
+      tx(0);
+      ty(0);
+    };
+
+    stage.addEventListener("pointermove", onMove, { passive: true });
+    stage.addEventListener("pointerleave", onLeave, { passive: true });
+    return () => {
+      stage.removeEventListener("pointermove", onMove);
+      stage.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
+
+  const handleBouquetTap = () => {
+    if (isTransitioningRef.current || !bouquetImgRef.current) return;
+    playStemSfx(activeSlug);
+    gsap.fromTo(
+      bouquetImgRef.current,
+      { scale: 1, rotation: 0 },
+      {
+        keyframes: [
+          { scale: 1.035, rotation: -1.6, duration: 0.18, ease: "power2.out" },
+          { scale: 1.01, rotation: 1.4, duration: 0.22, ease: "sine.inOut" },
+          { scale: 1, rotation: 0, duration: 0.3, ease: "power2.out" },
+        ],
+        overwrite: "auto",
+      },
+    );
+  };
+
   const titleWords = useMemo(
     () => activeUniverse.universeTitle.split(" "),
     [activeUniverse.universeTitle],
@@ -479,7 +542,12 @@ export function HeroSection() {
         </div>
 
         {/* Giant Centerpiece Bouquet (65-80% Viewport Height) */}
-        <div className="relative z-20 flex items-center justify-center w-full h-full">
+        <div
+          ref={bouquetParallaxRef}
+          onClick={handleBouquetTap}
+          className="relative z-20 flex items-center justify-center w-full h-full"
+          style={{ willChange: "transform" }}
+        >
           <img
             ref={bouquetImgRef}
             src={activeUniverse.bouquet.path}

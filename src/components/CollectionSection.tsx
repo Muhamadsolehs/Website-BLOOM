@@ -161,7 +161,20 @@ export function CollectionSection() {
                   <img
                     src={universe.bouquet.path}
                     alt={universe.universeTitle}
-                    className="h-panel-bouquet relative z-10 max-h-full max-w-[84%] object-contain drop-shadow-[0_28px_48px_rgba(0,0,0,0.4)]"
+                    onClick={(e) => {
+                      gsap.fromTo(
+                        e.currentTarget,
+                        { scale: 1, rotation: 0 },
+                        {
+                          keyframes: [
+                            { scale: 1.05, rotation: -1.8, duration: 0.16, ease: "power2.out" },
+                            { scale: 1, rotation: 0, duration: 0.36, ease: "power2.out" },
+                          ],
+                          overwrite: "auto",
+                        },
+                      );
+                    }}
+                    className="h-panel-bouquet relative z-10 max-h-full max-w-[84%] object-contain drop-shadow-[0_28px_48px_rgba(0,0,0,0.4)] cursor-pointer"
                     style={{ willChange: "transform" }}
                   />
                 </div>
