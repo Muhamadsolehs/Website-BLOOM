@@ -205,18 +205,28 @@ export function GiftExperience() {
       />
 
       {/* Minimalist Top Bar (Matches Main BLOOM Website) */}
-      <header className="relative z-30 w-full px-5 sm:px-8 py-5 flex items-center justify-between">
-        <Link
-          href="/"
-          className="font-serif text-2xl sm:text-3xl tracking-[-0.02em] lowercase text-ivory hover:opacity-80 transition-opacity"
-        >
-          bloom.
-        </Link>
+      <header className="relative z-30 w-full px-4 sm:px-8 py-4 sm:py-5 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
+          <Link
+            href="/"
+            className="font-serif text-2xl sm:text-3xl tracking-[-0.02em] lowercase text-ivory hover:opacity-80 transition-opacity shrink-0"
+          >
+            bloom.
+          </Link>
+
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/25 backdrop-blur-xs px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-ivory/95 hover:bg-white/15 transition-colors shrink-0"
+          >
+            <span aria-hidden="true">←</span>
+            <span>Main Menu</span>
+          </Link>
+        </div>
 
         <button
           type="button"
           onClick={toggleMusic}
-          className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/20 backdrop-blur-xs px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-ivory/90 hover:bg-white/15 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 backdrop-blur-xs px-3 sm:px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-ivory/95 hover:bg-white/15 transition-colors shrink-0 cursor-pointer"
         >
           <span className="flex items-end gap-[2px] h-3" aria-hidden="true">
             <span
@@ -235,7 +245,12 @@ export function GiftExperience() {
               }`}
             />
           </span>
-          <span>{musicActive ? "Romantic Music On" : "Play Music"}</span>
+          <span className="hidden sm:inline">
+            {musicActive ? "Music On" : "Play Music"}
+          </span>
+          <span className="sm:hidden">
+            {musicActive ? "On" : "Music"}
+          </span>
         </button>
       </header>
 
@@ -254,14 +269,14 @@ export function GiftExperience() {
               b.
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 min-w-0">
               <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-sage">
                 A bespoke bouquet for
               </p>
-              <h1 className="font-serif italic text-4xl sm:text-5xl text-ink">
+              <h1 className="font-serif italic text-4xl sm:text-5xl text-ink break-words [overflow-wrap:anywhere]">
                 {gift.to}
               </h1>
-              <p className="text-sm text-sage pt-1">
+              <p className="text-sm text-sage pt-1 break-words [overflow-wrap:anywhere]">
                 Hand-tied with care by{" "}
                 <span className="font-medium text-ink">{gift.from}</span>
               </p>
@@ -312,11 +327,11 @@ export function GiftExperience() {
       {/* Main Single-Page Gift Presentation */}
       <main
         ref={revealRef}
-        className="relative z-20 flex-1 mx-auto max-w-6xl w-full px-5 sm:px-8 py-6 sm:py-10 flex items-center justify-center"
+        className="relative z-20 flex-1 mx-auto max-w-6xl w-full px-4 sm:px-8 py-4 sm:py-10 flex items-center justify-center min-w-0"
       >
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center min-w-0">
           {/* Wrapped Bouquet Visual Stage */}
-          <div className="lg:col-span-6 flex items-center justify-center">
+          <div className="lg:col-span-6 min-w-0 flex items-center justify-center">
             <div className="gift-reveal-bouquet relative h-[410px] sm:h-[500px] w-full max-w-[460px] rounded-[2rem] border border-white/15 bg-black/20 backdrop-blur-xs flex items-center justify-center overflow-hidden p-6 shadow-[0_32px_80px_rgba(0,0,0,0.42)]">
               {/* Opening Petal Burst */}
               <div
@@ -448,41 +463,41 @@ export function GiftExperience() {
           </div>
 
           {/* Dedication & Letterpress Card */}
-          <div className="lg:col-span-6">
-            <div className="gift-reveal-card rounded-[2rem] border border-white/15 bg-ivory text-ink p-7 sm:p-10 space-y-6 shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
-              <div className="flex items-center justify-between border-b border-ink/10 pb-4">
-                <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-moss">
+          <div className="lg:col-span-6 min-w-0">
+            <div className="gift-reveal-card w-full min-w-0 rounded-[1.75rem] sm:rounded-[2rem] border border-white/15 bg-ivory text-ink p-5 sm:p-10 space-y-5 sm:space-y-6 shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
+              <div className="flex items-center justify-between gap-2 border-b border-ink/10 pb-4">
+                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-moss">
                   Bespoke Floral Dedication
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-sage">
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-sage shrink-0">
                   {wrapTheme.label}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+                <div className="min-w-0">
                   <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-sage">
                     For
                   </div>
-                  <h1 className="font-serif italic text-3xl sm:text-4xl text-ink mt-0.5">
+                  <h1 className="font-serif italic text-3xl sm:text-4xl text-ink mt-0.5 break-words [overflow-wrap:anywhere]">
                     {gift.to}
                   </h1>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-sage">
                     From
                   </div>
-                  <p className="font-serif text-2xl sm:text-3xl text-ink mt-1">
+                  <p className="font-serif text-2xl sm:text-3xl text-ink mt-1 break-words [overflow-wrap:anywhere]">
                     {gift.from}
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-ink/10 bg-linen/70 p-5 sm:p-6">
+              <div className="w-full min-w-0 rounded-2xl border border-ink/10 bg-linen/70 p-4 sm:p-6 overflow-hidden">
                 <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-moss mb-2">
                   Personal Note
                 </div>
-                <p className="font-serif italic text-xl sm:text-2xl leading-relaxed text-ink">
+                <p className="font-serif italic text-lg sm:text-2xl leading-relaxed text-ink whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                   &ldquo;
                   {gift.note ||
                     "Every stem was chosen in quiet affection—may your days bloom gently with warmth and light."}
@@ -511,19 +526,35 @@ export function GiftExperience() {
                   ))}
                 </div>
               </div>
+
+              <div className="pt-2 border-t border-ink/10 flex flex-wrap items-center justify-between gap-3">
+                <Link
+                  href="/"
+                  className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 font-mono text-[10px] uppercase tracking-[0.2em] text-ivory hover:bg-moss transition-colors"
+                >
+                  <span>Explore bloom. Main Menu</span>
+                  <span aria-hidden="true">→</span>
+                </Link>
+                <Link
+                  href="/#bespoke"
+                  className="font-mono text-[10px] uppercase tracking-[0.18em] text-moss underline underline-offset-4 hover:text-ink transition-colors"
+                >
+                  Craft Your Own Bouquet
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </main>
 
       {/* Minimalist Gift Footer */}
-      <footer className="relative z-20 px-5 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-white/10 text-ivory/65">
+      <footer className="relative z-20 px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-white/10 text-ivory/80">
         <span className="font-serif italic text-lg">Good things grow with love.</span>
         <Link
-          href="/#bespoke"
-          className="font-mono text-[10px] uppercase tracking-[0.22em] hover:text-ivory transition-colors"
+          href="/"
+          className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/20 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-ivory hover:bg-white/15 transition-colors"
         >
-          Craft your own bouquet at bloom. →
+          <span>← Back to Main Website</span>
         </Link>
       </footer>
     </div>

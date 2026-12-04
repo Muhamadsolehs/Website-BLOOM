@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import type { FlowerSlug } from "@/data/assets-manifest";
 import { FLOWER_UNIVERSES, FLOWER_UNIVERSE_BY_SLUG } from "@/data/flowers";
@@ -45,7 +45,11 @@ export function BespokeSection() {
   const [giftNote, setGiftNote] = useState("");
   const [recipientEmail, setRecipientEmail] = useState("");
   const [copied, setCopied] = useState(false);
-  const [originUrl, setOriginUrl] = useState("");
+  const originUrl = useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => "",
+  );
 
   const [isWrapped, setIsWrapped] = useState(false);
   const [isAnimatingWrap, setIsAnimatingWrap] = useState(false);
@@ -69,7 +73,6 @@ export function BespokeSection() {
   const wrapTheme = WRAP_THEMES.find((t) => t.id === wrapThemeId) ?? WRAP_THEMES[0];
 
   useEffect(() => {
-    setOriginUrl(window.location.origin);
     return () => {
       flyCtxRef.current?.revert();
       wrapCtxRef.current?.revert();
