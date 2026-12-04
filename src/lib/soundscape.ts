@@ -43,6 +43,16 @@ const UNIVERSE_SCALES: Record<FlowerSlug, UniverseScale> = {
 // Gentle swaying arpeggio index pattern (creates a calm, hopeful 8-step floral motif)
 const MELODY_PATTERN = [0, 2, 4, 3, 5, 4, 2, 1];
 
+// Romantic waltz-like progression chords (Fmaj7 -> Dm9 -> Bbmaj7 -> Csus4/C) transposed lightly per universe
+const ROMANTIC_CHORDS: number[][] = [
+  [174.61, 261.63, 329.63, 440.0, 523.25, 659.25], // Fmaj7
+  [146.83, 220.0, 261.63, 329.63, 440.0, 587.33], // Dm9
+  [233.08, 293.66, 349.23, 440.0, 523.25, 698.46], // Bbmaj7
+  [196.0, 261.63, 329.63, 392.0, 440.0, 523.25], // C6 / G bass
+];
+
+const ROMANTIC_WALTZ_STEPS = [0, 2, 4, 5, 4, 3];
+
 class BotanicalSoundscape {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
@@ -55,6 +65,7 @@ class BotanicalSoundscape {
   private melodyStep = 0;
   private currentSlug: FlowerSlug = "roses";
   private isPlaying = false;
+  private isRomanticMode = false;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
@@ -339,8 +350,9 @@ class BotanicalSoundscape {
       }
     }
 
-    if (!this.isPlaying) {
+    if (!this.isPlaying || this.isRomanticMode) {
       this.isPlaying = true;
+      this.isRomanticMode = false;
       this.melodyStep = 0;
       this.startAmbientLayers(ctx);
     }
@@ -349,6 +361,98 @@ class BotanicalSoundscape {
     this.masterGain.gain.cancelScheduledValues(now);
     this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
     this.masterGain.gain.linearRampToValueAtTime(0.8, now + 1.2);
+    return true;
+  }
+
+  /**
+   * Starts a lush, tender romantic felt-piano & harp waltz progression for the dedicated /gift reveal page.
+   */
+  public async startRomantic(slug: FlowerSlug): Promise<boolean> {
+    this.currentSlug = slug;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain || !this.mixBus) return false;
+
+    if (ctx.state === "suspended") {
+      try {
+        await ctx.resume();
+      } catch {
+        return false;
+      }
+    }
+
+    this.stopAmbientLayers();
+    this.isPlaying = true;
+    this.isRomanticMode = true;
+    this.melodyStep = 0;
+
+    const now = ctx.currentTime;
+    const initialChord = ROMANTIC_CHORDS[0];
+
+    // Warm string-like romantic pad (4 sine voices gliding gently between chords)
+    initialChord.slice(0, 4).forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const voiceGain = ctx.createGain();
+      const panner = ctx.createStereoPanner();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      osc.detune.setValueAtTime((idx - 1.5) * 4, now);
+
+      voiceGain.gain.value = idx === 0 ? 0.16 : 0.11;
+      panner.pan.value = (idx - 1.5) * 0.25;
+
+      osc.connect(voiceGain);
+      voiceGain.connect(panner);
+      panner.connect(this.mixBus!);
+      osc.start(now);
+      this.padOscs.push(osc);
+    });
+
+    // Tender 6-beat waltz arpeggio cycling gracefully across the 4-chord progression
+    const tickRomanticWaltz = () => {
+      if (!this.isPlaying || !this.isRomanticMode || !this.ctx) return;
+
+      const chordIndex =
+        Math.floor(this.melodyStep / ROMANTIC_WALTZ_STEPS.length) % ROMANTIC_CHORDS.length;
+      const stepInBar = this.melodyStep % ROMANTIC_WALTZ_STEPS.length;
+      const chord = ROMANTIC_CHORDS[chordIndex];
+
+      // On downbeat of each bar, glide warm pad smoothly to the new romantic chord
+      if (stepInBar === 0) {
+        const t = this.ctx.currentTime;
+        this.padOscs.forEach((osc, idx) => {
+          osc.frequency.cancelScheduledValues(t);
+          osc.frequency.linearRampToValueAtTime(chord[idx % chord.length], t + 1.1);
+        });
+      }
+
+      const noteFreq = chord[ROMANTIC_WALTZ_STEPS[stepInBar] % chord.length];
+      const pan = Math.sin(this.melodyStep * 0.55) * 0.35;
+      const vol = stepInBar === 0 ? 0.17 : 0.12;
+      this.playKalimbaNote(noteFreq, vol, pan);
+
+      this.melodyStep += 1;
+      const nextMs = stepInBar === ROMANTIC_WALTZ_STEPS.length - 1 ? 920 : 620;
+      this.melodyTimer = window.setTimeout(tickRomanticWaltz, nextMs);
+    };
+
+    this.melodyTimer = window.setTimeout(tickRomanticWaltz, 250);
+
+    // Occasional high harp harmonic shimmer
+    const scheduleRomanticShimmer = () => {
+      if (!this.isPlaying || !this.isRomanticMode || !this.ctx) return;
+      const chordIdx =
+        Math.floor(this.melodyStep / ROMANTIC_WALTZ_STEPS.length) % ROMANTIC_CHORDS.length;
+      const chord = ROMANTIC_CHORDS[chordIdx];
+      this.playKalimbaNote(chord[4] * 2, 0.055, -0.3, 0);
+      this.playKalimbaNote(chord[5] * 2, 0.06, 0.3, 0.22);
+      this.sparkleTimer = window.setTimeout(scheduleRomanticShimmer, 5200);
+    };
+    this.sparkleTimer = window.setTimeout(scheduleRomanticShimmer, 2600);
+
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+    this.masterGain.gain.linearRampToValueAtTime(0.85, now + 1.4);
     return true;
   }
 

@@ -1,68 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import type { FlowerSlug } from "@/data/assets-manifest";
 import { FLOWER_UNIVERSES, FLOWER_UNIVERSE_BY_SLUG } from "@/data/flowers";
+import { STEM_SLOTS, WRAP_THEMES, type WrapThemeId } from "@/data/wrap-themes";
+import { buildGiftPath, buildMailtoHref } from "@/lib/gift-link";
 import { useAtelier } from "./AtelierContext";
-
-type WrapThemeId = "ivory-gold" | "blush-burgundy" | "green-cream";
-
-interface WrapTheme {
-  id: WrapThemeId;
-  label: string;
-  paperOuter: string;
-  paperInner: string;
-  paperFront: string;
-  ribbon: string;
-  ribbonAccent: string;
-  tagBg: string;
-  tagInk: string;
-  swatchA: string;
-  swatchB: string;
-}
-
-const WRAP_THEMES: WrapTheme[] = [
-  {
-    id: "ivory-gold",
-    label: "Ivory / Gold",
-    paperOuter: "#F3EDE0",
-    paperInner: "#E4D9C2",
-    paperFront: "#FAF6EC",
-    ribbon: "#C59E52",
-    ribbonAccent: "#9D7935",
-    tagBg: "#FAF6EC",
-    tagInk: "#2C2416",
-    swatchA: "#F3EDE0",
-    swatchB: "#C59E52",
-  },
-  {
-    id: "blush-burgundy",
-    label: "Blush / Burgundy",
-    paperOuter: "#F2D7DC",
-    paperInner: "#E1B8C0",
-    paperFront: "#F9E9EC",
-    ribbon: "#6B122A",
-    ribbonAccent: "#48091A",
-    tagBg: "#FFF6F7",
-    tagInk: "#48091A",
-    swatchA: "#F2D7DC",
-    swatchB: "#6B122A",
-  },
-  {
-    id: "green-cream",
-    label: "Green / Cream",
-    paperOuter: "#52634B",
-    paperInner: "#EFECE1",
-    paperFront: "#607358",
-    ribbon: "#EAE4D3",
-    ribbonAccent: "#C8BFA8",
-    tagBg: "#FAF7EE",
-    tagInk: "#263122",
-    swatchA: "#52634B",
-    swatchB: "#EAE4D3",
-  },
-];
 
 interface ComposedStem {
   uid: string;
@@ -72,18 +16,6 @@ interface ComposedStem {
   offsetY: number;
   scale: number;
 }
-
-const STEM_SLOTS = [
-  { angle: 0, offsetX: 0, offsetY: -6, scale: 1 },
-  { angle: -12, offsetX: -34, offsetY: 6, scale: 0.94 },
-  { angle: 12, offsetX: 34, offsetY: 8, scale: 0.94 },
-  { angle: -20, offsetX: -58, offsetY: 16, scale: 0.88 },
-  { angle: 20, offsetX: 58, offsetY: 16, scale: 0.88 },
-  { angle: -6, offsetX: -18, offsetY: -12, scale: 0.97 },
-  { angle: 7, offsetX: 20, offsetY: -10, scale: 0.97 },
-  { angle: -16, offsetX: -46, offsetY: 22, scale: 0.9 },
-  { angle: 16, offsetX: 46, offsetY: 22, scale: 0.9 },
-];
 
 const INITIAL_STEMS: ComposedStem[] = [
   { uid: "init-1", slug: "roses", ...STEM_SLOTS[0] },
@@ -108,6 +40,13 @@ export function BespokeSection() {
   const { playStemSfx, playWrapSfx } = useAtelier();
   const [stems, setStems] = useState<ComposedStem[]>(INITIAL_STEMS);
   const [wrapThemeId, setWrapThemeId] = useState<WrapThemeId>("ivory-gold");
+  const [fromName, setFromName] = useState("");
+  const [forName, setForName] = useState("");
+  const [giftNote, setGiftNote] = useState("");
+  const [recipientEmail, setRecipientEmail] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [originUrl, setOriginUrl] = useState("");
+
   const [isWrapped, setIsWrapped] = useState(false);
   const [isAnimatingWrap, setIsAnimatingWrap] = useState(false);
   const [burstSlug, setBurstSlug] = useState<FlowerSlug>("roses");
@@ -130,11 +69,30 @@ export function BespokeSection() {
   const wrapTheme = WRAP_THEMES.find((t) => t.id === wrapThemeId) ?? WRAP_THEMES[0];
 
   useEffect(() => {
+    setOriginUrl(window.location.origin);
     return () => {
       flyCtxRef.current?.revert();
       wrapCtxRef.current?.revert();
     };
   }, []);
+
+  const giftPayload = useMemo(
+    () => ({
+      stems: stems.map((s) => s.slug),
+      wrap: wrapThemeId,
+      from: fromName.trim() || "Someone Who Cares",
+      to: forName.trim() || "You",
+      note: giftNote.trim() || undefined,
+    }),
+    [stems, wrapThemeId, fromName, forName, giftNote],
+  );
+
+  const giftRelativePath = useMemo(() => buildGiftPath(giftPayload), [giftPayload]);
+  const fullGiftUrl = originUrl ? `${originUrl}${giftRelativePath}` : giftRelativePath;
+  const mailtoHref = useMemo(
+    () => buildMailtoHref(giftPayload, fullGiftUrl, recipientEmail),
+    [giftPayload, fullGiftUrl, recipientEmail],
+  );
 
   const resetWrapInstant = () => {
     wrapCtxRef.current?.revert();
@@ -154,10 +112,7 @@ export function BespokeSection() {
     }
   };
 
-  const handleStemClick = (
-    slug: FlowerSlug,
-    buttonEl: HTMLButtonElement,
-  ) => {
+  const handleStemClick = (slug: FlowerSlug, buttonEl: HTMLButtonElement) => {
     if (isAnimatingWrap) return;
     if (isWrapped) {
       resetWrapInstant();
@@ -185,7 +140,6 @@ export function BespokeSection() {
 
       const tl = gsap.timeline();
 
-      // Curved arc flight: horizontal X eases smoothly while inner image arcs upward then lands
       gsap.set(flyerWrap, { x: startX, y: startY, opacity: 1, scale: 0.42 });
       gsap.set(flyerInner, { y: 0, rotation: startX < 0 ? -24 : 24 });
 
@@ -220,10 +174,7 @@ export function BespokeSection() {
             setStems((prev) => {
               const slot = STEM_SLOTS[prev.length % STEM_SLOTS.length];
               const uid = `stem-${stemCounterRef.current++}`;
-              const next = [
-                ...prev,
-                { uid, slug, ...slot },
-              ];
+              const next = [...prev, { uid, slug, ...slot }];
               return next.length > 9 ? next.slice(next.length - 9) : next;
             });
           },
@@ -285,7 +236,6 @@ export function BespokeSection() {
         },
       });
 
-      // 1. Lift the composed bouquet upward
       tl.to(bouquetClusterRef.current, {
         y: -30,
         scale: 0.96,
@@ -293,7 +243,6 @@ export function BespokeSection() {
         ease: "power3.out",
       });
 
-      // 2. Unfold & fold layered wrapping paper around the stems
       tl.set(wrapPaperRef.current, { opacity: 1 }, 0.25)
         .fromTo(
           ".wrap-sheet-back",
@@ -320,7 +269,6 @@ export function BespokeSection() {
           0.66,
         );
 
-      // 3. Tie satin ribbon snugly at the waist
       tl.set(ribbonRef.current, { opacity: 1 }, 0.88)
         .fromTo(
           ".ribbon-band",
@@ -335,7 +283,6 @@ export function BespokeSection() {
           1.12,
         );
 
-      // 4. Reveal "Wrapped with love." letterpress tag
       tl.fromTo(
         giftTagRef.current,
         { opacity: 0, y: 16, rotation: -16, scale: 0.88 },
@@ -352,6 +299,24 @@ export function BespokeSection() {
     }, stageRef);
   };
 
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(fullGiftUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2400);
+    } catch {
+      // Fallback copy via temporary input if clipboard API is restricted
+      const input = document.createElement("input");
+      input.value = fullGiftUrl;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      document.body.removeChild(input);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2400);
+    }
+  };
+
   const burstPetals = FLOWER_UNIVERSE_BY_SLUG[burstSlug].petalPaths.slice(
     0,
     BURST_VECTORS.length,
@@ -362,9 +327,9 @@ export function BespokeSection() {
     <section
       id="bespoke"
       ref={sectionRef}
-      className="py-24 md:py-32 bg-ivory text-ink border-b border-ink/10 overflow-hidden"
+      className="py-20 sm:py-24 md:py-32 bg-ivory text-ink border-b border-ink/10 overflow-hidden"
     >
-      <div className="mx-auto max-w-7xl px-6 md:px-10 space-y-12">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 md:px-10 space-y-10 sm:space-y-12">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-moss">
@@ -373,12 +338,12 @@ export function BespokeSection() {
             <h2 className="font-serif text-4xl sm:text-5xl text-ink leading-tight">
               Gather Your Stems,{" "}
               <span className="italic font-normal text-moss">
-                Wrap With Ritual
+                Wrap & Send With Love
               </span>
             </h2>
             <p className="text-sm sm:text-base text-sage leading-relaxed">
-              Tap any single flower below to send it arcing into the centerpiece with a
-              shower of petals, then choose a paper palette and wrap your bouquet.
+              Tap single stems to send them arcing into your bouquet, personalize the
+              dedication card, wrap it in ribbon, and share a private musical gift page.
             </p>
           </div>
 
@@ -399,12 +364,12 @@ export function BespokeSection() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Interactive Gift Wrapping Stage */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-6 xl:col-span-7 lg:sticky lg:top-24">
             <div
               ref={stageRef}
-              className="relative h-[430px] sm:h-[520px] lg:h-[580px] rounded-[2rem] border border-ink/12 bg-[#222520] overflow-hidden flex items-center justify-center p-4 sm:p-6 shadow-[0_28px_70px_rgba(23,25,22,0.16)]"
+              className="relative h-[430px] sm:h-[520px] lg:h-[600px] rounded-[2rem] border border-ink/12 bg-[#222520] overflow-hidden flex items-center justify-center p-4 sm:p-6 shadow-[0_28px_70px_rgba(23,25,22,0.16)]"
             >
               <span className="pointer-events-none absolute top-5 left-6 font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/55">
                 Atelier Table · {wrapTheme.label}
@@ -413,10 +378,9 @@ export function BespokeSection() {
                 {isWrapped ? "Wrapped" : "Unwrapped"}
               </span>
 
-              {/* Soft Radial Backlight */}
               <div className="pointer-events-none absolute h-80 w-80 rounded-full bg-ivory/[0.06] blur-3xl" />
 
-              {/* Flying Stem Overlay (Arcs from clicked flower to center) */}
+              {/* Flying Stem Overlay */}
               <div
                 ref={flyerWrapRef}
                 className="pointer-events-none absolute z-30 opacity-0"
@@ -447,15 +411,14 @@ export function BespokeSection() {
                 ))}
               </div>
 
-              {/* Layered Wrapping Paper (Back Sheet behind stems) */}
+              {/* Back Paper Cone */}
               <div
                 ref={wrapPaperRef}
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 flex items-end justify-center pb-8 opacity-0"
               >
-                {/* Back Fan Cone */}
                 <div
-                  className="wrap-sheet-back absolute bottom-10 w-64 sm:w-76 h-72 sm:h-84 rounded-t-[3rem] shadow-2xl origin-bottom"
+                  className="wrap-sheet-back absolute bottom-10 w-56 sm:w-72 lg:w-76 h-64 sm:h-76 lg:h-84 rounded-t-[3rem] shadow-2xl origin-bottom"
                   style={{
                     backgroundColor: wrapTheme.paperInner,
                     clipPath: "polygon(12% 0%, 88% 0%, 66% 100%, 34% 100%)",
@@ -486,7 +449,7 @@ export function BespokeSection() {
                 })}
               </div>
 
-              {/* Front Wrapping Paper Folds + Ribbon + Gift Tag */}
+              {/* Front Paper Folds */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center pb-6 sm:pb-8"
@@ -551,29 +514,35 @@ export function BespokeSection() {
                 </div>
               </div>
 
-              {/* Letterpress Gift Tag */}
+              {/* Dynamic Letterpress Gift Tag */}
               <div
                 ref={giftTagRef}
-                className="pointer-events-none absolute bottom-4 right-4 sm:bottom-6 sm:right-12 lg:right-16 z-30 opacity-0"
+                className="pointer-events-none absolute bottom-4 right-4 sm:bottom-6 sm:right-12 lg:right-14 z-30 opacity-0 max-w-[190px]"
               >
                 <div
                   className="rounded-lg px-3.5 py-2 sm:px-4 sm:py-2.5 shadow-xl border border-black/10"
                   style={{ backgroundColor: wrapTheme.tagBg, color: wrapTheme.tagInk }}
                 >
-                  <div className="font-mono text-[8px] uppercase tracking-[0.24em] opacity-60">
-                    bloom. atelier
+                  <div className="font-mono text-[8px] uppercase tracking-[0.22em] opacity-65 truncate">
+                    For {forName.trim() || "You"}
                   </div>
                   <div className="font-serif italic text-base sm:text-xl leading-tight">
                     Wrapped with love.
                   </div>
+                  {fromName.trim() && (
+                    <div className="font-mono text-[8px] uppercase tracking-[0.18em] opacity-65 mt-0.5 truncate">
+                      — {fromName.trim()}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right Controls: Single Stem Picker + Wrap Theme + Action */}
-          <div className="lg:col-span-5 rounded-[2rem] border border-ink/12 bg-linen/55 p-5 sm:p-8 flex flex-col justify-between gap-6 sm:gap-8">
-            <div className="space-y-4">
+          {/* Right Controls: Stems + Wrap + Dedication + Delivery */}
+          <div className="lg:col-span-6 xl:col-span-5 rounded-[2rem] border border-ink/12 bg-linen/55 p-5 sm:p-8 flex flex-col justify-between gap-6">
+            {/* 01: Stem Picker */}
+            <div className="space-y-3.5">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-moss">
                   01 · Tap Stem to Add
@@ -583,16 +552,16 @@ export function BespokeSection() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 gap-2.5 sm:gap-3">
+              <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 gap-2.5">
                 {FLOWER_UNIVERSES.map((item) => (
                   <button
                     key={item.slug}
                     type="button"
                     disabled={isAnimatingWrap}
                     onClick={(e) => handleStemClick(item.slug, e.currentTarget)}
-                    className="group rounded-2xl border border-ink/12 bg-ivory p-2.5 sm:p-3 flex flex-col items-center gap-1.5 sm:gap-2 hover:border-ink/40 hover:shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
+                    className="group rounded-2xl border border-ink/12 bg-ivory p-2.5 flex flex-col items-center gap-1.5 hover:border-ink/40 hover:shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
                   >
-                    <div className="h-16 sm:h-20 w-full flex items-center justify-center">
+                    <div className="h-14 sm:h-16 w-full flex items-center justify-center">
                       <img
                         src={item.flower.path}
                         alt={item.shortName}
@@ -605,7 +574,8 @@ export function BespokeSection() {
               </div>
             </div>
 
-            <div className="space-y-4 border-t border-ink/12 pt-5 sm:pt-6">
+            {/* 02: Paper & Ribbon */}
+            <div className="space-y-3 border-t border-ink/12 pt-5">
               <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-moss block">
                 02 · Paper & Ribbon Palette
               </span>
@@ -622,13 +592,13 @@ export function BespokeSection() {
                         setWrapThemeId(theme.id);
                         if (isWrapped) resetWrapInstant();
                       }}
-                      className={`rounded-xl border p-3 text-left transition-all cursor-pointer ${
+                      className={`rounded-xl border p-2.5 sm:p-3 text-left transition-colors cursor-pointer ${
                         selected
                           ? "border-ink bg-ink text-ivory"
                           : "border-ink/12 bg-ivory text-ink hover:bg-parchment/70"
                       }`}
                     >
-                      <div className="flex items-center gap-1.5 mb-2">
+                      <div className="flex items-center gap-1.5 mb-1.5">
                         <span
                           className="h-3.5 w-3.5 rounded-full border border-black/15"
                           style={{ backgroundColor: theme.swatchA }}
@@ -638,19 +608,90 @@ export function BespokeSection() {
                           style={{ backgroundColor: theme.swatchB }}
                         />
                       </div>
-                      <div className="text-xs font-medium">{theme.label}</div>
+                      <div className="text-[11px] sm:text-xs font-medium leading-tight">
+                        {theme.label}
+                      </div>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            {/* 03: Personalization (From / For / Optional Note) */}
+            <div className="space-y-3.5 border-t border-ink/12 pt-5">
+              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-moss block">
+                03 · Personalize Dedication
+              </span>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label
+                    htmlFor="gift-from"
+                    className="font-mono text-[10px] uppercase tracking-[0.18em] text-sage block"
+                  >
+                    From
+                  </label>
+                  <input
+                    id="gift-from"
+                    type="text"
+                    maxLength={60}
+                    value={fromName}
+                    onChange={(e) => setFromName(e.target.value)}
+                    placeholder="Your name..."
+                    className="w-full rounded-xl border border-ink/15 bg-ivory px-3.5 py-2.5 text-sm text-ink placeholder:text-sage/60 focus:outline-none focus:border-ink"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label
+                    htmlFor="gift-for"
+                    className="font-mono text-[10px] uppercase tracking-[0.18em] text-sage block"
+                  >
+                    For
+                  </label>
+                  <input
+                    id="gift-for"
+                    type="text"
+                    maxLength={60}
+                    value={forName}
+                    onChange={(e) => setForName(e.target.value)}
+                    placeholder="Recipient name..."
+                    className="w-full rounded-xl border border-ink/15 bg-ivory px-3.5 py-2.5 text-sm text-ink placeholder:text-sage/60 focus:outline-none focus:border-ink"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="gift-note"
+                    className="font-mono text-[10px] uppercase tracking-[0.18em] text-sage"
+                  >
+                    Note (Optional)
+                  </label>
+                  <span className="font-mono text-[10px] text-sage/70">
+                    {giftNote.length}/240
+                  </span>
+                </div>
+                <textarea
+                  id="gift-note"
+                  rows={2}
+                  maxLength={240}
+                  value={giftNote}
+                  onChange={(e) => setGiftNote(e.target.value)}
+                  placeholder="Write a heartfelt note for your recipient..."
+                  className="w-full resize-none rounded-xl border border-ink/15 bg-ivory px-3.5 py-2.5 text-sm text-ink placeholder:text-sage/60 focus:outline-none focus:border-ink"
+                />
+              </div>
+            </div>
+
+            {/* 04: Wrap CTA */}
+            <div className="flex flex-col sm:flex-row gap-3 pt-1">
               <button
                 type="button"
                 disabled={isAnimatingWrap}
                 onClick={handleWrapBouquet}
-                className="flex-1 rounded-full bg-ink py-4 px-6 font-mono text-xs uppercase tracking-[0.22em] text-ivory hover:bg-moss disabled:opacity-50 transition-colors cursor-pointer"
+                className="flex-1 rounded-full bg-ink py-3.5 px-6 font-mono text-xs uppercase tracking-[0.22em] text-ivory hover:bg-moss disabled:opacity-50 transition-colors cursor-pointer"
               >
                 {isAnimatingWrap
                   ? "Wrapping..."
@@ -663,12 +704,67 @@ export function BespokeSection() {
                 <button
                   type="button"
                   onClick={resetWrapInstant}
-                  className="rounded-full border border-ink/25 py-4 px-5 font-mono text-[11px] uppercase tracking-[0.18em] text-ink hover:bg-parchment transition-colors cursor-pointer"
+                  className="rounded-full border border-ink/25 py-3.5 px-5 font-mono text-[11px] uppercase tracking-[0.18em] text-ink hover:bg-parchment transition-colors cursor-pointer"
                 >
                   Unwrap
                 </button>
               )}
             </div>
+
+            {/* 05: Delivery Options (Revealed once wrapped, or anytime user wants to send) */}
+            {isWrapped && (
+              <div className="rounded-2xl border border-moss/25 bg-ivory p-4 sm:p-5 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-moss">
+                    Ready to Send · Private Gift Page
+                  </span>
+                  <a
+                    href={giftRelativePath}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink underline underline-offset-4 hover:text-moss"
+                  >
+                    Preview Gift Page ↗
+                  </a>
+                </div>
+
+                {/* Direct Link Option */}
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    readOnly
+                    value={fullGiftUrl}
+                    aria-label="Shareable bouquet gift URL"
+                    className="flex-1 rounded-xl border border-ink/12 bg-linen/70 px-3 py-2 font-mono text-[11px] text-ink/80 truncate focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyLink()}
+                    className="shrink-0 rounded-xl bg-moss px-4 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ivory hover:bg-ink transition-colors cursor-pointer"
+                  >
+                    {copied ? "Link Copied ✓" : "Copy Link"}
+                  </button>
+                </div>
+
+                {/* Email Delivery Option */}
+                <div className="border-t border-ink/10 pt-3 flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="email"
+                    value={recipientEmail}
+                    onChange={(e) => setRecipientEmail(e.target.value)}
+                    placeholder="Recipient email (optional)..."
+                    aria-label="Recipient email address"
+                    className="flex-1 rounded-xl border border-ink/12 bg-linen/50 px-3 py-2 text-xs text-ink placeholder:text-sage/65 focus:outline-none focus:border-ink"
+                  />
+                  <a
+                    href={mailtoHref}
+                    className="shrink-0 inline-flex items-center justify-center rounded-xl border border-ink/25 bg-ivory px-4 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ink hover:bg-ink hover:text-ivory transition-colors"
+                  >
+                    Send via Email ✉
+                  </a>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
